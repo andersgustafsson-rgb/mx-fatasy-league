@@ -547,6 +547,12 @@
       background: rgba(100, 116, 139, 0.12);
       border-color: rgba(100, 116, 139, 0.35);
     }
+    .home-action-tile--podcast { border-top: 2px solid #1db954; }
+    .home-action-tile--podcast .home-inner-tile__icon {
+      color: #1ed760;
+      background: rgba(29, 185, 84, 0.14);
+      border-color: rgba(29, 185, 84, 0.4);
+    }
     .home-weekly-tile {
       min-height: auto;
       padding: 0.9rem 0.7rem 0.85rem;
@@ -3428,11 +3434,13 @@
           <div class="home-main">
             <div id="real-countdown-widget" class="home-race-hero" style="background-image: url('{% if upcoming_race_bg_url %}{{ url_for("static", filename=upcoming_race_bg_url) }}{% else %}{{ url_for("static", filename="trackmaps/compressed/anaheim1.jpg") }}{% endif %}');">
               <div class="home-race-hero__overlay"></div>
+              {% if is_admin %}
               <div class="absolute top-3 right-3 z-20">
                 <div id="active-now-badge" class="hidden text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-md backdrop-blur-sm">
                   Aktiva nu: <span id="active-now-count">–</span>
                 </div>
               </div>
+              {% endif %}
               <div class="home-race-hero__body">
                 <div class="home-race-hero__head">
                   <div class="home-race-hero__kicker-row">
@@ -3766,6 +3774,17 @@
                       <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
                     </span>
                     <span class="home-inner-tile__label" data-i18n="home.finished_series">Fantasy-arkiv</span>
+                  </a>
+
+                  <a href="https://open.spotify.com/show/5JHTr7FG4ExwYCsV7R8bbl"
+                     target="_blank" rel="noopener noreferrer"
+                     class="home-inner-tile home-action-tile--podcast"
+                     aria-label="MX-Fantasy Podd på Spotify">
+                    <span class="home-inner-tile__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                    </span>
+                    <span class="home-inner-tile__label" data-i18n="home.podcast">MX-Fantasy Podd</span>
+                    <span class="home-inner-tile__hint" data-i18n="home.podcast_subtitle">Picks, highscore och snack inför race</span>
                   </a>
 
                   {% if view_picks_race %}
@@ -9142,12 +9161,11 @@
       </div>`;
     }
 
-    // "Active now" presence (very low bandwidth)
+    // "Active now" presence (very low bandwidth). Badge is admin-only in HTML.
     function startActiveNow() {
       try {
         const badge = document.getElementById('active-now-badge');
         const countEl = document.getElementById('active-now-count');
-        if (!badge || !countEl) return;
 
         // Stable per-browser id (no PII). Resets if localStorage is cleared.
         let cid = null;
@@ -9171,7 +9189,7 @@
               keepalive: true,
             });
             const data = await res.json().catch(() => null);
-            if (data && data.ok && typeof data.active_now === 'number') {
+            if (badge && countEl && data && data.ok && typeof data.active_now === 'number') {
               countEl.textContent = String(data.active_now);
               badge.classList.remove('hidden');
             }

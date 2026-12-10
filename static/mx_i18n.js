@@ -160,6 +160,8 @@
     'home.race_results':     { sv: 'Förarresultat',       en: 'Rider results' },
     'home.my_scores':        { sv: 'Mina Poäng',         en: 'My scores' },
     'home.finished_series':  { sv: 'Fantasy-arkiv',      en: 'Fantasy archive' },
+    'home.podcast':          { sv: 'MX-Fantasy Podd',    en: 'MX Fantasy Podcast' },
+    'home.podcast_subtitle': { sv: 'Picks, highscore och snack inför race', en: 'Picks, highscores and pre-race talk' },
     'home.see_others_picks': { sv: 'Se Andras Picks',    en: "Others' picks" },
     'home.picks_locked':     { sv: 'Picks Låsta',        en: 'Picks locked' },
     'home.news':             { sv: 'Nyheter & påminnelser', en: 'News & reminders' },
