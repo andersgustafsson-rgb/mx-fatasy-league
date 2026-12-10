@@ -6400,18 +6400,15 @@ def _likely_female_given_name(display_name: str | None) -> bool:
     return key in _FEMALE_GIVEN_NAMES
 
 
-@app.get("/get_weekly_fun_stats")
-def get_weekly_fun_stats():
-    """Get fun weekly statistics like rocket, anchor, perfect picks, etc.
+def build_weekly_fun_stats_payload(series: str | None = None) -> dict:
+    """Shared builder for /get_weekly_fun_stats and podcast public API.
 
-    Optional query param: ?series=WSX|SX|MX|SMX
-    WSX mode: looks back up to 90 days for completed WSX rounds.
-    AMA mode (default/SX/MX/SMX): last 7 days, excludes WSX.
+    Optional series: WSX|SX|MX|SMX. WSX looks back 90 days; AMA default last 7 days.
     """
-    try:
-        from datetime import date, datetime, timedelta
+    from datetime import date, datetime, timedelta
 
-        series_param = _normalize_countdown_series(request.args.get("series"))
+    try:
+        series_param = _normalize_countdown_series(series)
         is_wsx_mode = series_param == "WSX"
 
         today_utc = datetime.utcnow().date()
@@ -6679,8 +6676,6 @@ def get_weekly_fun_stats():
                             "title": "Rundans Queen" if is_queen else "Rundans Kung",
                         }
 
-        from flask import make_response
-        from datetime import datetime as _dt
         payload = {
             'series': series_param or 'AMA',
             'rocket': rocket,
@@ -6696,20 +6691,36 @@ def get_weekly_fun_stats():
                 'is_wsx_mode': is_wsx_mode,
             },
         }
-        resp = make_response(jsonify(payload))
-        resp.headers["Cache-Control"] = "public, max-age=120"
-        return resp
-        
+        return payload
+
     except Exception as e:
-        return jsonify({
-            'series': request.args.get("series") or 'AMA',
-            'rocket': None,
-            'anchor': None,
-            'perfect_picks': None,
-            'holeshot_master': None,
-            'round_king': None,
-            'error': str(e)
-        })
+        return {
+            "series": (series or "AMA"),
+            "rocket": None,
+            "anchor": None,
+            "perfect_picks": None,
+            "holeshot_master": None,
+            "round_king": None,
+            "error": str(e),
+        }
+
+
+@app.get("/get_weekly_fun_stats")
+def get_weekly_fun_stats():
+    """Get fun weekly statistics like rocket, anchor, perfect picks, etc.
+
+    Optional query param: ?series=WSX|SX|MX|SMX
+    WSX mode: looks back up to 90 days for completed WSX rounds.
+    AMA mode (default/SX/MX/SMX): last 7 days, excludes WSX.
+    """
+    from flask import make_response
+
+    payload = build_weekly_fun_stats_payload(request.args.get("series"))
+    if payload.get("error"):
+        return jsonify(payload)
+    resp = make_response(jsonify(payload))
+    resp.headers["Cache-Control"] = "public, max-age=120"
+    return resp
 
 
 @app.get("/admin/diagnostics/holeshot_recent")

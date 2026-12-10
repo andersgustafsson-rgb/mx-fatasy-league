@@ -65,7 +65,7 @@ Refactor progress / next slice: `docs/REFACTOR.md`.
 | Module | Notes |
 |--------|--------|
 | `public.py` | SEO pages, robots, sitemap, llms.txt, tippa-*, guide/*, health |
-| `api.py` | General JSON `/api` |
+| `api.py` | General JSON `/api` (incl. public `GET /api/public/podcast-data`) |
 | `admin.py` | Admin UI helpers |
 | `auth.py` | Login, register, OAuth |
 | `race_picks.py` | Tippa HTML page + JSON API |

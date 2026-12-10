@@ -997,6 +997,57 @@ def update_competition(competition_id: int):
 		return jsonify({'error': str(e)}), 500
 
 
+def _podcast_cors(resp):
+	resp.headers["Access-Control-Allow-Origin"] = "*"
+	resp.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+	resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+	resp.headers["Cache-Control"] = "public, max-age=300"
+	return resp
+
+
+@bp.route("/public/podcast-data", methods=["OPTIONS"])
+def podcast_data_options():
+	"""CORS preflight for the public podcast briefing endpoint."""
+	from flask import make_response
+
+	return _podcast_cors(make_response(("", 204)))
+
+
+@bp.get("/public/podcast-data")
+def podcast_data():
+	"""Public read-only briefing for podcast assistants (no auth, no PII).
+
+	Aggregates next race, top-10 standings per homepage board, weekly
+	highlights, and last completed AMA round top-5 fantasy scores.
+	"""
+	try:
+		from services.podcast_public import get_podcast_public_payload
+
+		payload = get_podcast_public_payload()
+		return _podcast_cors(jsonify(payload))
+	except Exception as e:
+		print(f"podcast_data: {e}")
+		return _podcast_cors(
+			jsonify(
+				{
+					"generatedAt": datetime.utcnow().replace(tzinfo=None).isoformat() + "Z",
+					"nextRace": None,
+					"leaderboard": [],
+					"weekly": {
+						"series": "AMA",
+						"rocket": None,
+						"anchor": None,
+						"perfectPicks": None,
+						"holeshotMaster": None,
+						"roundKing": None,
+					},
+					"lastRound": None,
+					"error": "failed_to_build",
+				}
+			)
+		), 500
+
+
 @bp.route('/competitions/<int:competition_id>/cancel', methods=['POST'])
 def cancel_competition(competition_id: int):
 	"""Soft-cancel or restore an event (e.g. cancelled GP). Keeps picks/data."""
