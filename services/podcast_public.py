@@ -35,13 +35,34 @@ def get_podcast_public_payload(*, force_refresh: bool = False) -> dict[str, Any]
 
 
 def build_podcast_public_payload() -> dict[str, Any]:
+    next_comp = _resolve_next_race_competition()
     return {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "nextRace": _build_next_race(),
+        "nextRace": _serialize_next_race(next_comp),
+        "nextRaceStartList": _build_next_race_start_list(next_comp),
         "leaderboard": _build_leaderboards(top_n=10),
         "weekly": _build_weekly(),
         "lastRound": _build_last_round(top_n=5),
     }
+
+
+def _public_class_label(raw: str | None) -> str:
+    key = (raw or "").strip().lower()
+    mapping = {
+        "450cc": "450",
+        "250cc": "250",
+        "wsx_sx1": "SX1",
+        "wsx_sx2": "SX2",
+        "mxgp": "MXGP",
+        "mx2": "MX2",
+        "mx1": "MX1",
+        "u17": "U17",
+    }
+    if key in mapping:
+        return mapping[key]
+    if key in ("450", "250"):
+        return key
+    return (raw or "?").strip() or "?"
 
 
 def _safe_person(row: dict[str, Any] | None, *, extra: dict[str, Any] | None = None) -> dict[str, Any] | None:
@@ -78,17 +99,13 @@ def _earliest_upcoming_ama(today):
     return None
 
 
-def _build_next_race() -> dict[str, Any] | None:
+def _resolve_next_race_competition():
+    """Chronologically next SX/MX/SMX race without results (same as homepage AMA)."""
     try:
         from models import db
-        from services.picks_lock import _competition_race_schedule, is_picks_locked
         import main as main_mod
 
         today = main_mod.get_today()
-
-        # Chronologically next AMA race without results (SX/MX/SMX).
-        # Important: do NOT pick "current MX tippa round" while an earlier SX
-        # date (e.g. Anaheim 1) is still upcoming — that mismatched Muse/prod.
         next_race_obj = _earliest_upcoming_ama(today)
 
         if next_race_obj is None:
@@ -105,6 +122,17 @@ def _build_next_race() -> dict[str, Any] | None:
             db.session.expire(next_race_obj)
         except Exception:
             pass
+        return next_race_obj
+    except Exception as e:
+        print(f"podcast_public resolve nextRace: {e}")
+        return None
+
+
+def _serialize_next_race(next_race_obj) -> dict[str, Any] | None:
+    if next_race_obj is None:
+        return None
+    try:
+        from services.picks_lock import _competition_race_schedule, is_picks_locked
 
         schedule = _competition_race_schedule(next_race_obj)
         deadline_utc = schedule.get("deadline_utc")
@@ -126,6 +154,138 @@ def _build_next_race() -> dict[str, Any] | None:
     except Exception as e:
         print(f"podcast_public nextRace: {e}")
         return None
+
+
+def _build_next_race_start_list(comp) -> dict[str, Any] | None:
+    """Tippa startlista for next race when curated OUT/entry status exists."""
+    if comp is None:
+        return None
+    try:
+        from models import CompetitionRiderStatus, Rider, db, rider_query_for_list_ui
+
+        status_count = (
+            CompetitionRiderStatus.query.filter_by(competition_id=int(comp.id)).count()
+        )
+        # No status rows → no published start list yet (full roster is not a startlista).
+        if int(status_count or 0) <= 0:
+            series_u = (getattr(comp, "series", None) or "").upper()
+            if series_u == "PARIS":
+                from paris_fantasy import paris_allowed_rider_ids
+
+                allowed = paris_allowed_rider_ids(int(comp.id)) or set()
+                if not allowed:
+                    return None
+                riders = (
+                    rider_query_for_list_ui()
+                    .filter(Rider.id.in_(list(allowed)))
+                    .order_by(Rider.class_name.asc(), Rider.rider_number.asc())
+                    .all()
+                )
+                return _serialize_start_list(comp, riders)
+            return None
+
+        out_ids = {
+            int(rid)
+            for (rid,) in db.session.query(CompetitionRiderStatus.rider_id)
+            .filter(
+                CompetitionRiderStatus.competition_id == int(comp.id),
+                CompetitionRiderStatus.status == "OUT",
+            )
+            .all()
+        }
+
+        series_u = (getattr(comp, "series", None) or "").upper()
+        riders: list = []
+
+        if series_u == "WSX":
+            from wsx_fantasy import wsx_roster_query
+
+            riders = (
+                list(wsx_roster_query("wsx_sx1").order_by(Rider.rider_number).all())
+                + list(wsx_roster_query("wsx_sx2").order_by(Rider.rider_number).all())
+            )
+        elif series_u == "MXGP":
+            from mxgp_fantasy import CLASS_MX2, CLASS_MXGP, mxgp_roster_query
+
+            riders = (
+                list(
+                    mxgp_roster_query()
+                    .filter(Rider.class_name == CLASS_MXGP)
+                    .order_by(Rider.rider_number)
+                    .all()
+                )
+                + list(
+                    mxgp_roster_query()
+                    .filter(Rider.class_name == CLASS_MX2)
+                    .order_by(Rider.rider_number)
+                    .all()
+                )
+            )
+        elif series_u == "MXSM":
+            from mxsm_fantasy import CLASS_MX1, CLASS_MX2, get_mxsm_tippa_classes, mxsm_roster_query
+
+            tippa_classes = get_mxsm_tippa_classes(comp)
+            tippa_q = mxsm_roster_query(classes=tippa_classes)
+            riders = (
+                list(tippa_q.filter(Rider.class_name == CLASS_MX1).order_by(Rider.rider_number).all())
+                + list(
+                    mxsm_roster_query(classes=tippa_classes)
+                    .filter(Rider.class_name == CLASS_MX2)
+                    .order_by(Rider.rider_number)
+                    .all()
+                )
+            )
+        elif series_u == "PARIS":
+            from paris_fantasy import paris_allowed_rider_ids
+
+            allowed = paris_allowed_rider_ids(int(comp.id)) or set()
+            riders = (
+                rider_query_for_list_ui()
+                .filter(Rider.id.in_(list(allowed)))
+                .order_by(Rider.class_name.asc(), Rider.rider_number.asc())
+                .all()
+                if allowed
+                else []
+            )
+        else:
+            riders_450 = (
+                rider_query_for_list_ui()
+                .filter_by(class_name="450cc")
+                .order_by(Rider.rider_number)
+                .all()
+            )
+            riders_250_q = rider_query_for_list_ui().filter_by(class_name="250cc")
+            coast = (getattr(comp, "coast_250", None) or "").lower()
+            if coast in ("east", "west"):
+                riders_250_q = riders_250_q.filter(
+                    (Rider.coast_250 == coast) | (Rider.coast_250 == "both")
+                )
+            riders_250 = riders_250_q.order_by(Rider.rider_number).all()
+            riders = list(riders_450) + list(riders_250)
+
+        riders = [r for r in riders if int(r.id) not in out_ids]
+        if not riders:
+            return {"competitionId": int(comp.id), "riders": []}
+        return _serialize_start_list(comp, riders)
+    except Exception as e:
+        print(f"podcast_public nextRaceStartList: {e}")
+        return None
+
+
+def _serialize_start_list(comp, riders: list) -> dict[str, Any]:
+    return {
+        "competitionId": int(comp.id),
+        "name": getattr(comp, "name", None),
+        "series": getattr(comp, "series", None),
+        "riders": [
+            {
+                "riderName": r.name,
+                "class": _public_class_label(getattr(r, "class_name", None)),
+                "number": int(r.rider_number) if r.rider_number is not None else None,
+            }
+            for r in riders
+        ],
+    }
 
 
 def _lb_row(row: dict[str, Any], rank: int) -> dict[str, Any]:
@@ -306,6 +466,105 @@ def _build_weekly() -> dict[str, Any]:
     }
 
 
+def _build_rider_results(comp, *, top_n_per_class: int = 10) -> list[dict[str, Any]]:
+    """Official race results: top N finishers per class with championship points."""
+    from models import CompetitionResult, Rider, db
+    from services.scoring import ama_championship_points
+
+    rows = (
+        db.session.query(
+            CompetitionResult.position,
+            CompetitionResult.rider_points,
+            db.func.coalesce(CompetitionResult.class_name, Rider.class_name).label(
+                "class_name"
+            ),
+            Rider.name.label("rider_name"),
+            Rider.rider_number.label("rider_number"),
+        )
+        .join(Rider, Rider.id == CompetitionResult.rider_id)
+        .filter(CompetitionResult.competition_id == int(comp.id))
+        .order_by(CompetitionResult.position.asc())
+        .all()
+    )
+    if not rows:
+        return []
+
+    year = None
+    ed = getattr(comp, "event_date", None)
+    if ed is not None and hasattr(ed, "year"):
+        year = int(ed.year)
+    series = getattr(comp, "series", None)
+
+    by_class: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        pos = int(r.position or 0)
+        if pos < 1:
+            continue
+        cls_raw = r.class_name
+        cls = _public_class_label(cls_raw)
+        if r.rider_points is not None:
+            points = int(r.rider_points)
+        else:
+            points = int(ama_championship_points(pos, year=year, series=series))
+        bucket = by_class.setdefault(cls, [])
+        if len(bucket) >= top_n_per_class:
+            continue
+        bucket.append(
+            {
+                "position": pos,
+                "riderName": r.rider_name,
+                "class": cls,
+                "points": points,
+                "number": int(r.rider_number) if r.rider_number is not None else None,
+            }
+        )
+
+    # Prefer 450/SX1/MXGP-style classes first, then 250/SX2/MX2, then rest.
+    preferred = ("450", "SX1", "MXGP", "MX1", "250", "SX2", "MX2", "U17")
+    ordered_keys = [k for k in preferred if k in by_class] + [
+        k for k in sorted(by_class.keys()) if k not in preferred
+    ]
+    out: list[dict[str, Any]] = []
+    for k in ordered_keys:
+        out.extend(by_class[k])
+    return out
+
+
+def _build_holeshots(comp) -> list[dict[str, Any]]:
+    from models import HoleshotResult, Rider, db
+
+    rows = (
+        db.session.query(
+            HoleshotResult.class_name,
+            Rider.name.label("rider_name"),
+            Rider.rider_number.label("rider_number"),
+        )
+        .join(Rider, Rider.id == HoleshotResult.rider_id)
+        .filter(HoleshotResult.competition_id == int(comp.id))
+        .all()
+    )
+    if not rows:
+        return []
+    preferred = ("450cc", "wsx_sx1", "mxgp", "mx1", "250cc", "wsx_sx2", "mx2", "u17")
+
+    def sort_key(row):
+        raw = (row.class_name or "").strip().lower()
+        try:
+            idx = preferred.index(raw)
+        except ValueError:
+            idx = 99
+        return (idx, raw)
+
+    return [
+        {
+            "class": _public_class_label(r.class_name),
+            "riderName": r.rider_name,
+            "number": int(r.rider_number) if r.rider_number is not None else None,
+        }
+        for r in sorted(rows, key=sort_key)
+    ]
+
+
 def _build_last_round(*, top_n: int = 5) -> dict[str, Any] | None:
     try:
         from models import Competition, CompetitionResult, CompetitionScore, db
@@ -349,6 +608,8 @@ def _build_last_round(*, top_n: int = 5) -> dict[str, Any] | None:
             rows = _race_leaderboard(int(chosen.id), top_n) or []
 
         event_date = getattr(chosen, "event_date", None)
+        results = _build_rider_results(chosen, top_n_per_class=10)
+        holeshots = _build_holeshots(chosen)
         return {
             "competitionId": int(chosen.id),
             "name": chosen.name,
@@ -363,6 +624,8 @@ def _build_last_round(*, top_n: int = 5) -> dict[str, Any] | None:
                 }
                 for i, r in enumerate(rows[:top_n], start=1)
             ],
+            "results": results,
+            "holeshots": holeshots,
         }
     except Exception as e:
         print(f"podcast_public lastRound: {e}")

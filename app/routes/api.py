@@ -1042,6 +1042,7 @@ def podcast_data():
 						"roundKing": None,
 					},
 					"lastRound": None,
+					"nextRaceStartList": None,
 					"error": "failed_to_build",
 				}
 			)
