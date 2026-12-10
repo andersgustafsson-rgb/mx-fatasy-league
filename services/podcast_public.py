@@ -56,36 +56,48 @@ def _safe_person(row: dict[str, Any] | None, *, extra: dict[str, Any] | None = N
     return out
 
 
+def _earliest_upcoming_ama(today):
+    """Chronologically next SX/MX/SMX race without results (homepage AMA chain)."""
+    from models import Competition, CompetitionResult
+
+    rows = (
+        Competition.query.filter(Competition.event_date.isnot(None))
+        .filter(Competition.event_date >= today)
+        .filter(Competition.series.in_(("SX", "MX", "SMX")))
+        .order_by(Competition.event_date.asc(), Competition.id.asc())
+        .all()
+    )
+    for comp in rows:
+        if getattr(comp, "is_cancelled", False):
+            continue
+        has_results = (
+            CompetitionResult.query.filter_by(competition_id=comp.id).first() is not None
+        )
+        if not has_results:
+            return comp
+    return None
+
+
 def _build_next_race() -> dict[str, Any] | None:
     try:
-        from models import Competition, CompetitionResult, db
+        from models import db
         from services.picks_lock import _competition_race_schedule, is_picks_locked
         import main as main_mod
 
-        get_today = main_mod.get_today
-        series_code = main_mod._home_default_countdown_series()
-        today = get_today()
+        today = main_mod.get_today()
 
-        next_race_obj = None
-        all_upcoming = (
-            Competition.query.filter(Competition.event_date >= today)
-            .filter(Competition.series == series_code)
-            .order_by(Competition.event_date.asc())
-            .all()
-        )
-        for comp in all_upcoming:
-            if getattr(comp, "is_cancelled", False):
-                continue
-            has_results = (
-                CompetitionResult.query.filter_by(competition_id=comp.id).first()
-                is not None
-            )
-            if not has_results:
-                next_race_obj = comp
-                break
+        # Chronologically next AMA race without results (SX/MX/SMX).
+        # Important: do NOT pick "current MX tippa round" while an earlier SX
+        # date (e.g. Anaheim 1) is still upcoming — that mismatched Muse/prod.
+        next_race_obj = _earliest_upcoming_ama(today)
 
         if next_race_obj is None:
-            next_race_obj = main_mod._home_primary_competition(require_open=False)
+            primary = main_mod._home_primary_competition(require_open=False)
+            if primary is not None:
+                ed = getattr(primary, "event_date", None)
+                if ed is None or ed >= today:
+                    next_race_obj = primary
+
         if next_race_obj is None:
             return None
 
@@ -104,7 +116,7 @@ def _build_next_race() -> dict[str, Any] | None:
         return {
             "id": int(next_race_obj.id),
             "name": next_race_obj.name,
-            "series": getattr(next_race_obj, "series", None) or series_code,
+            "series": getattr(next_race_obj, "series", None),
             "eventDate": event_date.isoformat() if event_date else None,
             "picksDeadline": picks_deadline,
             "picksDeadlineDisplay": schedule.get("pick_deadline_display"),
@@ -296,19 +308,51 @@ def _build_weekly() -> dict[str, Any]:
 
 def _build_last_round(*, top_n: int = 5) -> dict[str, Any] | None:
     try:
-        import main as main_mod
+        from models import Competition, CompetitionResult, CompetitionScore, db
         from social_recap_service import _race_leaderboard
+        import main as main_mod
 
-        comp = main_mod._last_completed_competition(series=None)
-        if comp is None:
-            return None
+        today = main_mod.get_today()
+        # Walk back completed AMA races until we find one with fantasy scores
+        # (avoids empty top[] when results exist but scores were never calculated).
+        candidates = (
+            db.session.query(Competition)
+            .join(CompetitionResult, CompetitionResult.competition_id == Competition.id)
+            .filter(Competition.event_date.isnot(None))
+            .filter(Competition.event_date <= today)
+            .filter(Competition.series.in_(("SX", "MX", "SMX")))
+            .order_by(Competition.event_date.desc(), Competition.id.desc())
+            .distinct()
+            .limit(40)
+            .all()
+        )
 
-        rows = _race_leaderboard(int(comp.id), top_n) or []
-        event_date = getattr(comp, "event_date", None)
+        chosen = None
+        rows: list[dict[str, Any]] = []
+        for comp in candidates:
+            scored = (
+                CompetitionScore.query.filter_by(competition_id=int(comp.id)).first()
+                is not None
+            )
+            if not scored:
+                continue
+            rows = _race_leaderboard(int(comp.id), top_n) or []
+            if rows:
+                chosen = comp
+                break
+
+        if chosen is None:
+            # Fall back to latest completed AMA race even without scores
+            chosen = main_mod._last_completed_competition(series=None)
+            if chosen is None:
+                return None
+            rows = _race_leaderboard(int(chosen.id), top_n) or []
+
+        event_date = getattr(chosen, "event_date", None)
         return {
-            "competitionId": int(comp.id),
-            "name": comp.name,
-            "series": getattr(comp, "series", None),
+            "competitionId": int(chosen.id),
+            "name": chosen.name,
+            "series": getattr(chosen, "series", None),
             "eventDate": event_date.isoformat() if event_date else None,
             "top": [
                 {
