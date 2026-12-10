@@ -1043,6 +1043,7 @@ def podcast_data():
 					},
 					"lastRound": None,
 					"nextRaceStartList": None,
+					"previousSeason": {"year": None, "series": []},
 					"error": "failed_to_build",
 				}
 			)

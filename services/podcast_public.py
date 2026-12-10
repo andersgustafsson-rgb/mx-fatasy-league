@@ -41,6 +41,7 @@ def build_podcast_public_payload() -> dict[str, Any]:
         "nextRace": _serialize_next_race(next_comp),
         "nextRaceStartList": _build_next_race_start_list(next_comp),
         "leaderboard": _build_leaderboards(top_n=10),
+        "previousSeason": _build_previous_season(top_n=10),
         "weekly": _build_weekly(),
         "lastRound": _build_last_round(top_n=5),
     }
@@ -295,6 +296,117 @@ def _lb_row(row: dict[str, Any], rank: int) -> dict[str, Any]:
         "username": row.get("username") or None,
         "totalPoints": int(row.get("total_points") or 0),
     }
+
+
+def _previous_season_year() -> int:
+    """Calendar year before the AMA season-team / tippa target year."""
+    try:
+        import main as main_mod
+
+        return int(main_mod._season_team_target_year()) - 1
+    except Exception:
+        return datetime.now(timezone.utc).year - 1
+
+
+def _series_slug(name: str | None) -> str:
+    n = (name or "").strip().lower()
+    aliases = {
+        "ama total": "ama",
+        "supercross": "sx",
+        "motocross": "mx",
+        "smx finals": "smx",
+        "wsx": "wsx",
+        "mxon": "mxon",
+        "mxgp": "mxgp",
+        "mxsm": "mxsm",
+        "paris sx": "paris",
+        "paris": "paris",
+    }
+    return aliases.get(n, n.replace(" ", "_") or "series")
+
+
+def _build_previous_season(*, top_n: int = 10) -> dict[str, Any]:
+    """Top-10 fantasy standings per finished series for the previous season year.
+
+    Same sources as Fantasy-arkiv: FinishedSeriesStats when present, else live
+    CompetitionScore aggregates. AMA tippa is one combined board (SX+MX+SMX).
+    """
+    year = _previous_season_year()
+    boards: list[dict[str, Any]] = []
+    try:
+        from models import Series
+        from ama_season_totals import (
+            AMA_TIPPA_SERIES_NAMES,
+            AMA_TOTAL_SERIES_NAME,
+            _aggregate_series_user_scores,
+            _build_ama_year_total,
+            _leaderboard_from_user_scores,
+        )
+        import main as main_mod
+
+        series_display_name = main_mod.series_display_name
+        today = main_mod.get_today()
+
+        ama = _build_ama_year_total(year)
+        if ama and ama.get("top_10"):
+            top_rows = ama.get("top_10") or []
+            if _board_has_points(top_rows):
+                boards.append(
+                    {
+                        "seriesId": "ama",
+                        "seriesLabel": "AMA / SMX",
+                        "top": [
+                            _lb_row(r, i)
+                            for i, r in enumerate(top_rows[:top_n], start=1)
+                        ],
+                    }
+                )
+
+        # Non-AMA finished series for that year (WSX, MXoN, Paris, MXGP, MXSM, …)
+        tippa_names = set(AMA_TIPPA_SERIES_NAMES) | {AMA_TOTAL_SERIES_NAME}
+        series_rows = (
+            Series.query.filter(Series.year == int(year))
+            .order_by(Series.name.asc())
+            .all()
+        )
+        for series in series_rows:
+            name = (series.name or "").strip()
+            if name in tippa_names:
+                continue
+            # Only include finished / inactive series (same idea as Fantasy-arkiv)
+            end = series.end_date
+            finished = (end is not None and end < today) or (not series.is_active)
+            if not finished:
+                continue
+            user_scores = _aggregate_series_user_scores(series)
+            leaderboard = _leaderboard_from_user_scores(user_scores)
+            if not _board_has_points(leaderboard):
+                continue
+            label = series_display_name(name)
+            if name.upper() == "MXON":
+                label = "MXoN Fantasy"
+            elif name.upper() == "MXGP":
+                label = "MXGP Fantasy"
+            elif name.upper() == "MXSM":
+                label = "MXSM Fantasy"
+            elif "paris" in name.lower():
+                label = "Paris SX Fantasy"
+            elif name.upper() == "WSX":
+                label = "WSX Fantasy"
+            boards.append(
+                {
+                    "seriesId": _series_slug(name),
+                    "seriesLabel": label,
+                    "top": [
+                        _lb_row(r, i)
+                        for i, r in enumerate(leaderboard[:top_n], start=1)
+                    ],
+                }
+            )
+    except Exception as e:
+        print(f"podcast_public previousSeason: {e}")
+
+    return {"year": year, "series": boards}
 
 
 def _board_has_points(rows: list[dict[str, Any]]) -> bool:
