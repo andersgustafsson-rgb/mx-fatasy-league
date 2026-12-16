@@ -553,6 +553,13 @@ except Exception as e:
     print(f"Kundmail blueprint not loaded: {e}")
 
 try:
+    from app.routes.fraktsatt import bp as fraktsatt_bp  # type: ignore
+
+    app.register_blueprint(fraktsatt_bp)
+except Exception as e:
+    print(f"Fraktsatt blueprint not loaded: {e}")
+
+try:
     from app.routes.results_admin import bp as results_admin_bp  # type: ignore
     app.register_blueprint(results_admin_bp)
 except Exception as e:
