@@ -1,0 +1,560 @@
+=== Översikt & Sök ===
+Översikt & Sök 1,1:   MOTOACTION — KOMMANDOCENTRAL FÖR SNABBSÖK, INKÖP & FRAKT
+Översikt & Sök 2,1:   Sök fritt bland alla 45 leverantörer, konton, fraktbolag & kontakter, räkna frakt och se dagens orderstopp i realtid.
+Översikt & Sök 4,1: =IF(WEEKDAY(TODAY(),2)=2, "OBS TISDAG IDAG: Skydda veckoorder har orderstopp kl. 18:00 ikväll (skickas onsdag)! Tidigaste stopp idag: DBC Finland kl. 11:00 & Hoj24 kl. 12:00.", IF(WEEKDAY(TODAY(),2)=5
+Översikt & Sök 6,1: LEVERANTÖRSKONTON
+Översikt & Sök 6,2: ÖPPNA ORDERSTOPP NU
+Översikt & Sök 6,3: FRAKT, MAIL & IT-KONTON
+Översikt & Sök 6,4: TOTALT SÖKBARA POSTER
+Översikt & Sök 6,5: LÖSENORDSLÅS (IMMUNT MOT CTRL+Z / ÅNGRA)
+Översikt & Sök 7,1: =COUNTA('Leverantörer'!A5:A29)
+Översikt & Sök 7,2: =COUNTIF('Leverantörer'!K5:K29, "Öppen*")
+Översikt & Sök 7,3: =COUNTA('Frakt & Logistik'!A5:A13)+COUNTA('E-post & System'!A5:A13)
+Översikt & Sök 7,4: =45
+Översikt & Sök 7,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), "UPPLÅST (60s timer aktiv) – Låses automatiskt!", "LÅST – Använd menyn '🔐 Lösenordslås' högst upp")
+Översikt & Sök 9,1: 🔍 FRISÖK I HELA ARKET:
+Översikt & Sök 9,2: parts
+Översikt & Sök 9,3: =IF(TRIM(B9)="", "Skriv valfritt sökord i B9 (vänster)", "Visar " & MIN(7, MAX('_Sökindex'!$A$3:$A$47)) & " av " & MAX('_Sökindex'!$A$3:$A$47) & " träffar för '" & B9 & "'")
+Översikt & Sök 9,4:   Tips: Testa sök på t.ex.  dbc  |  paolo  |  danmark  |  kassa  |  claims  |  aneta  |  boxon  |  schenker
+Översikt & Sök 10,1: Träff (Namn / Aktör)
+Översikt & Sök 10,2: Kategori / Flik
+Översikt & Sök 10,3: Inloggning / Kundnr
+Översikt & Sök 10,4: Lösenord (Låst)
+Översikt & Sök 10,5: Transportör / Stopp / Kontakt
+Översikt & Sök 10,6: Notering & Detaljer
+Översikt & Sök 11,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF84EC0>
+Översikt & Sök 11,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFD0A50>
+Översikt & Sök 11,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFD0B90>
+Översikt & Sök 11,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AE96C40>
+Översikt & Sök 11,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AE96EA0>
+Översikt & Sök 11,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF90950>
+Översikt & Sök 12,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AEC6AD0>
+Översikt & Sök 12,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AEC7240>
+Översikt & Sök 12,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF26950>
+Översikt & Sök 12,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF26A50>
+Översikt & Sök 12,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF228A0>
+Översikt & Sök 12,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF22A80>
+Översikt & Sök 13,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF2B310>
+Översikt & Sök 13,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF2B3F0>
+Översikt & Sök 13,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF9FD40>
+Översikt & Sök 13,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AE33DD0>
+Översikt & Sök 13,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AE33E90>
+Översikt & Sök 13,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF8DD30>
+Översikt & Sök 14,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF8DF40>
+Översikt & Sök 14,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFC4550>
+Översikt & Sök 14,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFC45F0>
+Översikt & Sök 14,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AF567B0>
+Översikt & Sök 14,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFD75D0>
+Översikt & Sök 14,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFD72D0>
+Översikt & Sök 15,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFA7E00>
+Översikt & Sök 15,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFA7E70>
+Översikt & Sök 15,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE56D0>
+Översikt & Sök 15,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5670>
+Översikt & Sök 15,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5610>
+Översikt & Sök 15,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE55B0>
+Översikt & Sök 16,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5550>
+Översikt & Sök 16,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE54F0>
+Översikt & Sök 16,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5490>
+Översikt & Sök 16,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5430>
+Översikt & Sök 16,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE57F0>
+Översikt & Sök 16,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5850>
+Översikt & Sök 17,1: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE58B0>
+Översikt & Sök 17,2: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5910>
+Översikt & Sök 17,3: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5970>
+Översikt & Sök 17,4: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE59D0>
+Översikt & Sök 17,5: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5A30>
+Översikt & Sök 17,6: <openpyxl.worksheet.formula.ArrayFormula object at 0x0000026A7AFE5A90>
+Översikt & Sök 19,1:   FRAKTKALKYLATOR PER LEVERANTÖR (Klicka ▼ i B20)
+Översikt & Sök 19,4:   KRONOLOGISKA ORDERSTOPP UNDER DAGEN
+Översikt & Sök 20,1: Välj leverantör (▼ lista):
+Översikt & Sök 20,2: dbc
+Översikt & Sök 20,3: <- Klicka på pilen eller börja skriva leverantör
+Översikt & Sök 20,4: Morgon (ASAP)
+Översikt & Sök 20,5: Jopa & IXS
+Översikt & Sök 20,6: För utleverans samma dag
+Översikt & Sök 31,2: =COUNTIF('Leverantörer'!$I$5:$I$29, "*"&A31&"*")
+Översikt & Sök 32,2: =COUNTIF('Leverantörer'!$I$5:$I$29, "*"&A32&"*")
+Översikt & Sök 33,2: =COUNTIF('Leverantörer'!$I$5:$I$29, "*"&A33&"*")
+Översikt & Sök 34,2: =COUNTIF('Leverantörer'!$I$5:$I$29, "*"&A34&"*")
+Översikt & Sök 35,2: =COUNTIF('Leverantörer'!$I$5:$I$29, "*"&A35&"*")
+=== Leverantörer ===
+Leverantörer 5,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D8, "••••••••••••")
+Leverantörer 5,11: =IF(ISNUMBER(J5), IF(MOD(NOW(),1)>J5,"Passerat idag",IF((J5-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J5="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 5,13: =IF(AND(ISNUMBER(F5), L5>=F5, L5>0), "FRI FRAKT", IF(AND(ISNUMBER(F5), F5=0), "FRI FRAKT", IF(ISNUMBER(G5), G5, IF(ISNUMBER(F5), "Under gräns", "-"))))
+Leverantörer 6,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D9, "••••••••••••")
+Leverantörer 6,11: =IF(ISNUMBER(J6), IF(MOD(NOW(),1)>J6,"Passerat idag",IF((J6-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J6="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 6,13: =IF(AND(ISNUMBER(F6), L6>=F6, L6>0), "FRI FRAKT", IF(AND(ISNUMBER(F6), F6=0), "FRI FRAKT", IF(ISNUMBER(G6), G6, IF(ISNUMBER(F6), "Under gräns", "-"))))
+Leverantörer 7,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D10, "••••••••••••")
+Leverantörer 7,11: =IF(WEEKDAY(TODAY(),2)=5, IF(MOD(NOW(),1)>TIME(14,0,0),"Passerat (Fre 14:00)",IF((TIME(14,0,0)-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen (Fre 14:00)")), IF(MOD(NOW(),1)>J7,"Passerat idag",IF((J7-MOD
+Leverantörer 7,13: =IF(AND(ISNUMBER(F7), L7>=F7, L7>0), "FRI FRAKT", IF(AND(ISNUMBER(F7), F7=0), "FRI FRAKT", IF(ISNUMBER(G7), G7, IF(ISNUMBER(F7), "Under gräns", "-"))))
+Leverantörer 8,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D11, "••••••••••••")
+Leverantörer 8,11: =IF(ISNUMBER(J8), IF(MOD(NOW(),1)>J8,"Passerat idag",IF((J8-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J8="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 8,13: =IF(AND(ISNUMBER(F8), L8>=F8, L8>0), "FRI FRAKT", IF(AND(ISNUMBER(F8), F8=0), "FRI FRAKT", IF(ISNUMBER(G8), G8, IF(ISNUMBER(F8), "Under gräns", "-"))))
+Leverantörer 9,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D12, "••••••••••••")
+Leverantörer 9,11: =IF(ISNUMBER(J9), IF(MOD(NOW(),1)>J9,"Passerat idag",IF((J9-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J9="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 9,13: =IF(AND(ISNUMBER(F9), L9>=F9, L9>0), "FRI FRAKT", IF(AND(ISNUMBER(F9), F9=0), "FRI FRAKT", IF(ISNUMBER(G9), G9, IF(ISNUMBER(F9), "Under gräns", "-"))))
+Leverantörer 10,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D13, "••••••••••••")
+Leverantörer 10,11: =IF(ISNUMBER(J10), IF(MOD(NOW(),1)>J10,"Passerat idag",IF((J10-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J10="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 10,13: =IF(AND(ISNUMBER(F10), L10>=F10, L10>0), "FRI FRAKT", IF(AND(ISNUMBER(F10), F10=0), "FRI FRAKT", IF(ISNUMBER(G10), G10, IF(ISNUMBER(F10), "Under gräns", "-"))))
+Leverantörer 11,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D14, "••••••••••••")
+Leverantörer 11,11: =IF(ISNUMBER(J11), IF(MOD(NOW(),1)>J11,"Passerat idag",IF((J11-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J11="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 11,13: =IF(AND(ISNUMBER(F11), L11>=F11, L11>0), "FRI FRAKT", IF(AND(ISNUMBER(F11), F11=0), "FRI FRAKT", IF(ISNUMBER(G11), G11, IF(ISNUMBER(F11), "Under gräns", "-"))))
+Leverantörer 12,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D15, "••••••••••••")
+Leverantörer 12,11: =IF(ISNUMBER(J12), IF(MOD(NOW(),1)>J12,"Passerat idag",IF((J12-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J12="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 12,13: =IF(AND(ISNUMBER(F12), L12>=F12, L12>0), "FRI FRAKT", IF(AND(ISNUMBER(F12), F12=0), "FRI FRAKT", IF(ISNUMBER(G12), G12, IF(ISNUMBER(F12), "Under gräns", "-"))))
+Leverantörer 13,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D16, "••••••••••••")
+Leverantörer 13,11: =IF(ISNUMBER(J13), IF(MOD(NOW(),1)>J13,"Passerat idag",IF((J13-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J13="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 13,13: =IF(AND(ISNUMBER(F13), L13>=F13, L13>0), "FRI FRAKT", IF(AND(ISNUMBER(F13), F13=0), "FRI FRAKT", IF(ISNUMBER(G13), G13, IF(ISNUMBER(F13), "Under gräns", "-"))))
+Leverantörer 14,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D17, "••••••••••••")
+Leverantörer 14,11: =IF(ISNUMBER(J14), IF(MOD(NOW(),1)>J14,"Passerat idag",IF((J14-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J14="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 14,13: =IF(AND(ISNUMBER(F14), L14>=F14, L14>0), "FRI FRAKT", IF(AND(ISNUMBER(F14), F14=0), "FRI FRAKT", IF(ISNUMBER(G14), G14, IF(ISNUMBER(F14), "Under gräns", "-"))))
+Leverantörer 15,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D18, "••••••••••••")
+Leverantörer 15,11: =IF(ISNUMBER(J15), IF(MOD(NOW(),1)>J15,"Passerat idag",IF((J15-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J15="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 15,13: =IF(AND(ISNUMBER(F15), L15>=F15, L15>0), "FRI FRAKT", IF(AND(ISNUMBER(F15), F15=0), "FRI FRAKT", IF(ISNUMBER(G15), G15, IF(ISNUMBER(F15), "Under gräns", "-"))))
+Leverantörer 16,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D19, "••••••••••••")
+Leverantörer 16,11: =IF(ISNUMBER(J16), IF(MOD(NOW(),1)>J16,"Passerat idag",IF((J16-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J16="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 16,13: =IF(AND(ISNUMBER(F16), L16>=F16, L16>0), "FRI FRAKT", IF(AND(ISNUMBER(F16), F16=0), "FRI FRAKT", IF(ISNUMBER(G16), G16, IF(ISNUMBER(F16), "Under gräns", "-"))))
+Leverantörer 17,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D20, "••••••••••••")
+Leverantörer 17,11: =IF(ISNUMBER(J17), IF(MOD(NOW(),1)>J17,"Passerat idag",IF((J17-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J17="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 17,13: =IF(AND(ISNUMBER(F17), L17>=F17, L17>0), "FRI FRAKT", IF(AND(ISNUMBER(F17), F17=0), "FRI FRAKT", IF(ISNUMBER(G17), G17, IF(ISNUMBER(F17), "Under gräns", "-"))))
+Leverantörer 18,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D21, "••••••••••••")
+Leverantörer 18,11: =IF(ISNUMBER(J18), IF(MOD(NOW(),1)>J18,"Passerat idag",IF((J18-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J18="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 18,13: =IF(AND(ISNUMBER(F18), L18>=F18, L18>0), "FRI FRAKT", IF(AND(ISNUMBER(F18), F18=0), "FRI FRAKT", IF(ISNUMBER(G18), G18, IF(ISNUMBER(F18), "Under gräns", "-"))))
+Leverantörer 19,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D22, "••••••••••••")
+Leverantörer 19,11: =IF(ISNUMBER(J19), IF(MOD(NOW(),1)>J19,"Passerat idag",IF((J19-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J19="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 19,13: =IF(AND(ISNUMBER(F19), L19>=F19, L19>0), "FRI FRAKT", IF(AND(ISNUMBER(F19), F19=0), "FRI FRAKT", IF(ISNUMBER(G19), G19, IF(ISNUMBER(F19), "Under gräns", "-"))))
+Leverantörer 20,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D23, "••••••••••••")
+Leverantörer 20,11: =IF(ISNUMBER(J20), IF(MOD(NOW(),1)>J20,"Passerat idag",IF((J20-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J20="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 20,13: =IF(AND(ISNUMBER(F20), L20>=F20, L20>0), "FRI FRAKT", IF(AND(ISNUMBER(F20), F20=0), "FRI FRAKT", IF(ISNUMBER(G20), G20, IF(ISNUMBER(F20), "Under gräns", "-"))))
+Leverantörer 21,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D24, "••••••••••••")
+Leverantörer 21,11: =IF(ISNUMBER(J21), IF(MOD(NOW(),1)>J21,"Passerat idag",IF((J21-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J21="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 21,13: =IF(AND(ISNUMBER(F21), L21>=F21, L21>0), "FRI FRAKT", IF(AND(ISNUMBER(F21), F21=0), "FRI FRAKT", IF(ISNUMBER(G21), G21, IF(ISNUMBER(F21), "Under gräns", "-"))))
+Leverantörer 22,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D25, "••••••••••••")
+Leverantörer 22,11: =IF(ISNUMBER(J22), IF(MOD(NOW(),1)>J22,"Passerat idag",IF((J22-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J22="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 22,13: =IF(AND(ISNUMBER(F22), L22>=F22, L22>0), "FRI FRAKT", IF(AND(ISNUMBER(F22), F22=0), "FRI FRAKT", IF(ISNUMBER(G22), G22, IF(ISNUMBER(F22), "Under gräns", "-"))))
+Leverantörer 23,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D26, "••••••••••••")
+Leverantörer 23,11: =IF(ISNUMBER(J23), IF(MOD(NOW(),1)>J23,"Passerat idag",IF((J23-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J23="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 23,13: =IF(AND(ISNUMBER(F23), L23>=F23, L23>0), "FRI FRAKT", IF(AND(ISNUMBER(F23), F23=0), "FRI FRAKT", IF(ISNUMBER(G23), G23, IF(ISNUMBER(F23), "Under gräns", "-"))))
+Leverantörer 24,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D27, "••••••••••••")
+Leverantörer 24,11: =IF(ISNUMBER(J24), IF(MOD(NOW(),1)>J24,"Passerat idag",IF((J24-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J24="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 24,13: =IF(AND(ISNUMBER(F24), L24>=F24, L24>0), "FRI FRAKT", IF(AND(ISNUMBER(F24), F24=0), "FRI FRAKT", IF(ISNUMBER(G24), G24, IF(ISNUMBER(F24), "Under gräns", "-"))))
+Leverantörer 25,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D28, "••••••••••••")
+Leverantörer 25,11: =IF(ISNUMBER(J25), IF(MOD(NOW(),1)>J25,"Passerat idag",IF((J25-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J25="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 25,13: =IF(AND(ISNUMBER(F25), L25>=F25, L25>0), "FRI FRAKT", IF(AND(ISNUMBER(F25), F25=0), "FRI FRAKT", IF(ISNUMBER(G25), G25, IF(ISNUMBER(F25), "Under gräns", "-"))))
+Leverantörer 26,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D29, "••••••••••••")
+Leverantörer 26,11: =IF(ISNUMBER(J26), IF(MOD(NOW(),1)>J26,"Passerat idag",IF((J26-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J26="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 26,13: =IF(AND(ISNUMBER(F26), L26>=F26, L26>0), "FRI FRAKT", IF(AND(ISNUMBER(F26), F26=0), "FRI FRAKT", IF(ISNUMBER(G26), G26, IF(ISNUMBER(F26), "Under gräns", "-"))))
+Leverantörer 27,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D30, "••••••••••••")
+Leverantörer 27,11: =IF(ISNUMBER(J27), IF(MOD(NOW(),1)>J27,"Passerat idag",IF((J27-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J27="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 27,13: =IF(AND(ISNUMBER(F27), L27>=F27, L27>0), "FRI FRAKT", IF(AND(ISNUMBER(F27), F27=0), "FRI FRAKT", IF(ISNUMBER(G27), G27, IF(ISNUMBER(F27), "Under gräns", "-"))))
+Leverantörer 28,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D31, "••••••••••••")
+Leverantörer 28,11: =IF(ISNUMBER(J28), IF(MOD(NOW(),1)>J28,"Passerat idag",IF((J28-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J28="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 28,13: =IF(AND(ISNUMBER(F28), L28>=F28, L28>0), "FRI FRAKT", IF(AND(ISNUMBER(F28), F28=0), "FRI FRAKT", IF(ISNUMBER(G28), G28, IF(ISNUMBER(F28), "Under gräns", "-"))))
+Leverantörer 29,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D32, "••••••••••••")
+Leverantörer 29,11: =IF(ISNUMBER(J29), IF(MOD(NOW(),1)>J29,"Passerat idag",IF((J29-MOD(NOW(),1))*24<=1.5,"Snart stopp!","Öppen")), IF(J29="ASAP (Morgon)","Morgonorder","-"))
+Leverantörer 29,13: =IF(AND(ISNUMBER(F29), L29>=F29, L29>0), "FRI FRAKT", IF(AND(ISNUMBER(F29), F29=0), "FRI FRAKT", IF(ISNUMBER(G29), G29, IF(ISNUMBER(F29), "Under gräns", "-"))))
+=== Frakt & Logistik ===
+Frakt & Logistik 5,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D33, "••••••••••••")
+Frakt & Logistik 6,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D34, "••••••••••••")
+Frakt & Logistik 7,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D35, "••••••••••••")
+Frakt & Logistik 11,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D39, "••••••••••••")
+Frakt & Logistik 12,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D40, "••••••••••••")
+Frakt & Logistik 13,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D41, "••••••••••••")
+=== E-post & System ===
+E-post & System 5,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D42, "••••••••••••")
+E-post & System 6,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D43, "••••••••••••")
+E-post & System 7,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D44, "••••••••••••")
+E-post & System 8,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D45, "••••••••••••")
+E-post & System 9,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D46, "••••••••••••")
+E-post & System 10,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D47, "••••••••••••")
+E-post & System 13,5: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D50, "••••••••••••")
+=== Personal & Säkerhet ===
+Personal & Säkerhet 6,2: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D51, "••••••••••••")
+Personal & Säkerhet 6,3: =LEN('_Lösenordsvalv'!D51)
+Personal & Säkerhet 6,4: =IF(LEN('_Lösenordsvalv'!D51)>=10,"Bra (>=10 tecken)","Kort")
+Personal & Säkerhet 7,2: =IF(AND(ISNUMBER('_Lösenordsvalv'!$B$5), '_Lösenordsvalv'!$B$5>NOW()), '_Lösenordsvalv'!D52, "••••••••••••")
+Personal & Säkerhet 7,3: =LEN('_Lösenordsvalv'!D52)
+Personal & Säkerhet 7,4: =IF(LEN('_Lösenordsvalv'!D52)>=10,"Bra (>=10 tecken)","Kort")
+Personal & Säkerhet 12,2: =COUNTIF('Leverantörer'!$D$5:$D$29, A12)
+Personal & Säkerhet 12,3: =COUNTIF('Frakt & Logistik'!$D$5:$D$13, A12)
+Personal & Säkerhet 12,4: =B12+C12
+Personal & Säkerhet 12,6: =IF(D12>=5,"Kritisk knutpunkt","Normal")
+Personal & Säkerhet 13,2: =COUNTIF('Leverantörer'!$D$5:$D$29, A13)
+Personal & Säkerhet 13,3: =COUNTIF('Frakt & Logistik'!$D$5:$D$13, A13)
+Personal & Säkerhet 13,4: =B13+C13
+Personal & Säkerhet 13,6: =IF(D13>=5,"Kritisk knutpunkt","Normal")
+Personal & Säkerhet 14,2: =COUNTIF('Leverantörer'!$D$5:$D$29, A14)
+Personal & Säkerhet 14,3: =COUNTIF('Frakt & Logistik'!$D$5:$D$13, A14)
+Personal & Säkerhet 14,4: =B14+C14
+Personal & Säkerhet 14,6: =IF(D14>=5,"Kritisk knutpunkt","Normal")
+Personal & Säkerhet 15,2: =COUNTIF('Leverantörer'!$D$5:$D$29, A15)
+Personal & Säkerhet 15,3: =COUNTIF('Frakt & Logistik'!$D$5:$D$13, A15)
+Personal & Säkerhet 15,4: =B15+C15
+Personal & Säkerhet 15,6: =IF(D15>=5,"Kritisk knutpunkt","Normal")
+Personal & Säkerhet 16,2: =COUNTIF('Leverantörer'!$D$5:$D$29, A16)
+Personal & Säkerhet 16,3: =COUNTIF('Frakt & Logistik'!$D$5:$D$13, A16)
+Personal & Säkerhet 16,4: =B16+C16
+Personal & Säkerhet 16,6: =IF(D16>=5,"Kritisk knutpunkt","Normal")
+=== Installation Lås (1 min) ===
+=== _Sökindex ===
+_Sökindex 3,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H3)), MAX($A$2:A2)+1, 0))
+_Sökindex 3,2: ='Leverantörer'!A5
+_Sökindex 3,3: ="Leverantör | "&'Leverantörer'!B5
+_Sökindex 3,4: ='Leverantörer'!D5
+_Sökindex 3,5: ='Leverantörer'!E5
+_Sökindex 3,6: ='Leverantörer'!I5&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J5),TEXT('Leverantörer'!J5,"HH:MM"),'Leverantörer'!J5)
+_Sökindex 3,7: ='Leverantörer'!N5
+_Sökindex 3,8: =B3&" | "&C3&" | "&D3&" | "&F3&" | "&G3
+_Sökindex 4,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H4)), MAX($A$2:A3)+1, 0))
+_Sökindex 4,2: ='Leverantörer'!A6
+_Sökindex 4,3: ="Leverantör | "&'Leverantörer'!B6
+_Sökindex 4,4: ='Leverantörer'!D6
+_Sökindex 4,5: ='Leverantörer'!E6
+_Sökindex 4,6: ='Leverantörer'!I6&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J6),TEXT('Leverantörer'!J6,"HH:MM"),'Leverantörer'!J6)
+_Sökindex 4,7: ='Leverantörer'!N6
+_Sökindex 4,8: =B4&" | "&C4&" | "&D4&" | "&F4&" | "&G4
+_Sökindex 5,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H5)), MAX($A$2:A4)+1, 0))
+_Sökindex 5,2: ='Leverantörer'!A7
+_Sökindex 5,3: ="Leverantör | "&'Leverantörer'!B7
+_Sökindex 5,4: ='Leverantörer'!D7
+_Sökindex 5,5: ='Leverantörer'!E7
+_Sökindex 5,6: ='Leverantörer'!I7&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J7),TEXT('Leverantörer'!J7,"HH:MM"),'Leverantörer'!J7)
+_Sökindex 5,7: ='Leverantörer'!N7
+_Sökindex 5,8: =B5&" | "&C5&" | "&D5&" | "&F5&" | "&G5
+_Sökindex 6,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H6)), MAX($A$2:A5)+1, 0))
+_Sökindex 6,2: ='Leverantörer'!A8
+_Sökindex 6,3: ="Leverantör | "&'Leverantörer'!B8
+_Sökindex 6,4: ='Leverantörer'!D8
+_Sökindex 6,5: ='Leverantörer'!E8
+_Sökindex 6,6: ='Leverantörer'!I8&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J8),TEXT('Leverantörer'!J8,"HH:MM"),'Leverantörer'!J8)
+_Sökindex 6,7: ='Leverantörer'!N8
+_Sökindex 6,8: =B6&" | "&C6&" | "&D6&" | "&F6&" | "&G6
+_Sökindex 7,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H7)), MAX($A$2:A6)+1, 0))
+_Sökindex 7,2: ='Leverantörer'!A9
+_Sökindex 7,3: ="Leverantör | "&'Leverantörer'!B9
+_Sökindex 7,4: ='Leverantörer'!D9
+_Sökindex 7,5: ='Leverantörer'!E9
+_Sökindex 7,6: ='Leverantörer'!I9&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J9),TEXT('Leverantörer'!J9,"HH:MM"),'Leverantörer'!J9)
+_Sökindex 7,7: ='Leverantörer'!N9
+_Sökindex 7,8: =B7&" | "&C7&" | "&D7&" | "&F7&" | "&G7
+_Sökindex 8,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H8)), MAX($A$2:A7)+1, 0))
+_Sökindex 8,2: ='Leverantörer'!A10
+_Sökindex 8,3: ="Leverantör | "&'Leverantörer'!B10
+_Sökindex 8,4: ='Leverantörer'!D10
+_Sökindex 8,5: ='Leverantörer'!E10
+_Sökindex 8,6: ='Leverantörer'!I10&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J10),TEXT('Leverantörer'!J10,"HH:MM"),'Leverantörer'!J10)
+_Sökindex 8,7: ='Leverantörer'!N10
+_Sökindex 8,8: =B8&" | "&C8&" | "&D8&" | "&F8&" | "&G8
+_Sökindex 9,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H9)), MAX($A$2:A8)+1, 0))
+_Sökindex 9,2: ='Leverantörer'!A11
+_Sökindex 9,3: ="Leverantör | "&'Leverantörer'!B11
+_Sökindex 9,4: ='Leverantörer'!D11
+_Sökindex 9,5: ='Leverantörer'!E11
+_Sökindex 9,6: ='Leverantörer'!I11&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J11),TEXT('Leverantörer'!J11,"HH:MM"),'Leverantörer'!J11)
+_Sökindex 9,7: ='Leverantörer'!N11
+_Sökindex 9,8: =B9&" | "&C9&" | "&D9&" | "&F9&" | "&G9
+_Sökindex 10,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H10)), MAX($A$2:A9)+1, 0))
+_Sökindex 10,2: ='Leverantörer'!A12
+_Sökindex 10,3: ="Leverantör | "&'Leverantörer'!B12
+_Sökindex 10,4: ='Leverantörer'!D12
+_Sökindex 10,5: ='Leverantörer'!E12
+_Sökindex 10,6: ='Leverantörer'!I12&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J12),TEXT('Leverantörer'!J12,"HH:MM"),'Leverantörer'!J12)
+_Sökindex 10,7: ='Leverantörer'!N12
+_Sökindex 10,8: =B10&" | "&C10&" | "&D10&" | "&F10&" | "&G10
+_Sökindex 11,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H11)), MAX($A$2:A10)+1, 0))
+_Sökindex 11,2: ='Leverantörer'!A13
+_Sökindex 11,3: ="Leverantör | "&'Leverantörer'!B13
+_Sökindex 11,4: ='Leverantörer'!D13
+_Sökindex 11,5: ='Leverantörer'!E13
+_Sökindex 11,6: ='Leverantörer'!I13&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J13),TEXT('Leverantörer'!J13,"HH:MM"),'Leverantörer'!J13)
+_Sökindex 11,7: ='Leverantörer'!N13
+_Sökindex 11,8: =B11&" | "&C11&" | "&D11&" | "&F11&" | "&G11
+_Sökindex 12,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H12)), MAX($A$2:A11)+1, 0))
+_Sökindex 12,2: ='Leverantörer'!A14
+_Sökindex 12,3: ="Leverantör | "&'Leverantörer'!B14
+_Sökindex 12,4: ='Leverantörer'!D14
+_Sökindex 12,5: ='Leverantörer'!E14
+_Sökindex 12,6: ='Leverantörer'!I14&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J14),TEXT('Leverantörer'!J14,"HH:MM"),'Leverantörer'!J14)
+_Sökindex 12,7: ='Leverantörer'!N14
+_Sökindex 12,8: =B12&" | "&C12&" | "&D12&" | "&F12&" | "&G12
+_Sökindex 13,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H13)), MAX($A$2:A12)+1, 0))
+_Sökindex 13,2: ='Leverantörer'!A15
+_Sökindex 13,3: ="Leverantör | "&'Leverantörer'!B15
+_Sökindex 13,4: ='Leverantörer'!D15
+_Sökindex 13,5: ='Leverantörer'!E15
+_Sökindex 13,6: ='Leverantörer'!I15&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J15),TEXT('Leverantörer'!J15,"HH:MM"),'Leverantörer'!J15)
+_Sökindex 13,7: ='Leverantörer'!N15
+_Sökindex 13,8: =B13&" | "&C13&" | "&D13&" | "&F13&" | "&G13
+_Sökindex 14,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H14)), MAX($A$2:A13)+1, 0))
+_Sökindex 14,2: ='Leverantörer'!A16
+_Sökindex 14,3: ="Leverantör | "&'Leverantörer'!B16
+_Sökindex 14,4: ='Leverantörer'!D16
+_Sökindex 14,5: ='Leverantörer'!E16
+_Sökindex 14,6: ='Leverantörer'!I16&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J16),TEXT('Leverantörer'!J16,"HH:MM"),'Leverantörer'!J16)
+_Sökindex 14,7: ='Leverantörer'!N16
+_Sökindex 14,8: =B14&" | "&C14&" | "&D14&" | "&F14&" | "&G14
+_Sökindex 15,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H15)), MAX($A$2:A14)+1, 0))
+_Sökindex 15,2: ='Leverantörer'!A17
+_Sökindex 15,3: ="Leverantör | "&'Leverantörer'!B17
+_Sökindex 15,4: ='Leverantörer'!D17
+_Sökindex 15,5: ='Leverantörer'!E17
+_Sökindex 15,6: ='Leverantörer'!I17&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J17),TEXT('Leverantörer'!J17,"HH:MM"),'Leverantörer'!J17)
+_Sökindex 15,7: ='Leverantörer'!N17
+_Sökindex 15,8: =B15&" | "&C15&" | "&D15&" | "&F15&" | "&G15
+_Sökindex 16,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H16)), MAX($A$2:A15)+1, 0))
+_Sökindex 16,2: ='Leverantörer'!A18
+_Sökindex 16,3: ="Leverantör | "&'Leverantörer'!B18
+_Sökindex 16,4: ='Leverantörer'!D18
+_Sökindex 16,5: ='Leverantörer'!E18
+_Sökindex 16,6: ='Leverantörer'!I18&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J18),TEXT('Leverantörer'!J18,"HH:MM"),'Leverantörer'!J18)
+_Sökindex 16,7: ='Leverantörer'!N18
+_Sökindex 16,8: =B16&" | "&C16&" | "&D16&" | "&F16&" | "&G16
+_Sökindex 17,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H17)), MAX($A$2:A16)+1, 0))
+_Sökindex 17,2: ='Leverantörer'!A19
+_Sökindex 17,3: ="Leverantör | "&'Leverantörer'!B19
+_Sökindex 17,4: ='Leverantörer'!D19
+_Sökindex 17,5: ='Leverantörer'!E19
+_Sökindex 17,6: ='Leverantörer'!I19&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J19),TEXT('Leverantörer'!J19,"HH:MM"),'Leverantörer'!J19)
+_Sökindex 17,7: ='Leverantörer'!N19
+_Sökindex 17,8: =B17&" | "&C17&" | "&D17&" | "&F17&" | "&G17
+_Sökindex 18,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H18)), MAX($A$2:A17)+1, 0))
+_Sökindex 18,2: ='Leverantörer'!A20
+_Sökindex 18,3: ="Leverantör | "&'Leverantörer'!B20
+_Sökindex 18,4: ='Leverantörer'!D20
+_Sökindex 18,5: ='Leverantörer'!E20
+_Sökindex 18,6: ='Leverantörer'!I20&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J20),TEXT('Leverantörer'!J20,"HH:MM"),'Leverantörer'!J20)
+_Sökindex 18,7: ='Leverantörer'!N20
+_Sökindex 18,8: =B18&" | "&C18&" | "&D18&" | "&F18&" | "&G18
+_Sökindex 19,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H19)), MAX($A$2:A18)+1, 0))
+_Sökindex 19,2: ='Leverantörer'!A21
+_Sökindex 19,3: ="Leverantör | "&'Leverantörer'!B21
+_Sökindex 19,4: ='Leverantörer'!D21
+_Sökindex 19,5: ='Leverantörer'!E21
+_Sökindex 19,6: ='Leverantörer'!I21&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J21),TEXT('Leverantörer'!J21,"HH:MM"),'Leverantörer'!J21)
+_Sökindex 19,7: ='Leverantörer'!N21
+_Sökindex 19,8: =B19&" | "&C19&" | "&D19&" | "&F19&" | "&G19
+_Sökindex 20,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H20)), MAX($A$2:A19)+1, 0))
+_Sökindex 20,2: ='Leverantörer'!A22
+_Sökindex 20,3: ="Leverantör | "&'Leverantörer'!B22
+_Sökindex 20,4: ='Leverantörer'!D22
+_Sökindex 20,5: ='Leverantörer'!E22
+_Sökindex 20,6: ='Leverantörer'!I22&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J22),TEXT('Leverantörer'!J22,"HH:MM"),'Leverantörer'!J22)
+_Sökindex 20,7: ='Leverantörer'!N22
+_Sökindex 20,8: =B20&" | "&C20&" | "&D20&" | "&F20&" | "&G20
+_Sökindex 21,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H21)), MAX($A$2:A20)+1, 0))
+_Sökindex 21,2: ='Leverantörer'!A23
+_Sökindex 21,3: ="Leverantör | "&'Leverantörer'!B23
+_Sökindex 21,4: ='Leverantörer'!D23
+_Sökindex 21,5: ='Leverantörer'!E23
+_Sökindex 21,6: ='Leverantörer'!I23&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J23),TEXT('Leverantörer'!J23,"HH:MM"),'Leverantörer'!J23)
+_Sökindex 21,7: ='Leverantörer'!N23
+_Sökindex 21,8: =B21&" | "&C21&" | "&D21&" | "&F21&" | "&G21
+_Sökindex 22,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H22)), MAX($A$2:A21)+1, 0))
+_Sökindex 22,2: ='Leverantörer'!A24
+_Sökindex 22,3: ="Leverantör | "&'Leverantörer'!B24
+_Sökindex 22,4: ='Leverantörer'!D24
+_Sökindex 22,5: ='Leverantörer'!E24
+_Sökindex 22,6: ='Leverantörer'!I24&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J24),TEXT('Leverantörer'!J24,"HH:MM"),'Leverantörer'!J24)
+_Sökindex 22,7: ='Leverantörer'!N24
+_Sökindex 22,8: =B22&" | "&C22&" | "&D22&" | "&F22&" | "&G22
+_Sökindex 23,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H23)), MAX($A$2:A22)+1, 0))
+_Sökindex 23,2: ='Leverantörer'!A25
+_Sökindex 23,3: ="Leverantör | "&'Leverantörer'!B25
+_Sökindex 23,4: ='Leverantörer'!D25
+_Sökindex 23,5: ='Leverantörer'!E25
+_Sökindex 23,6: ='Leverantörer'!I25&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J25),TEXT('Leverantörer'!J25,"HH:MM"),'Leverantörer'!J25)
+_Sökindex 23,7: ='Leverantörer'!N25
+_Sökindex 23,8: =B23&" | "&C23&" | "&D23&" | "&F23&" | "&G23
+_Sökindex 24,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H24)), MAX($A$2:A23)+1, 0))
+_Sökindex 24,2: ='Leverantörer'!A26
+_Sökindex 24,3: ="Leverantör | "&'Leverantörer'!B26
+_Sökindex 24,4: ='Leverantörer'!D26
+_Sökindex 24,5: ='Leverantörer'!E26
+_Sökindex 24,6: ='Leverantörer'!I26&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J26),TEXT('Leverantörer'!J26,"HH:MM"),'Leverantörer'!J26)
+_Sökindex 24,7: ='Leverantörer'!N26
+_Sökindex 24,8: =B24&" | "&C24&" | "&D24&" | "&F24&" | "&G24
+_Sökindex 25,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H25)), MAX($A$2:A24)+1, 0))
+_Sökindex 25,2: ='Leverantörer'!A27
+_Sökindex 25,3: ="Leverantör | "&'Leverantörer'!B27
+_Sökindex 25,4: ='Leverantörer'!D27
+_Sökindex 25,5: ='Leverantörer'!E27
+_Sökindex 25,6: ='Leverantörer'!I27&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J27),TEXT('Leverantörer'!J27,"HH:MM"),'Leverantörer'!J27)
+_Sökindex 25,7: ='Leverantörer'!N27
+_Sökindex 25,8: =B25&" | "&C25&" | "&D25&" | "&F25&" | "&G25
+_Sökindex 26,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H26)), MAX($A$2:A25)+1, 0))
+_Sökindex 26,2: ='Leverantörer'!A28
+_Sökindex 26,3: ="Leverantör | "&'Leverantörer'!B28
+_Sökindex 26,4: ='Leverantörer'!D28
+_Sökindex 26,5: ='Leverantörer'!E28
+_Sökindex 26,6: ='Leverantörer'!I28&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J28),TEXT('Leverantörer'!J28,"HH:MM"),'Leverantörer'!J28)
+_Sökindex 26,7: ='Leverantörer'!N28
+_Sökindex 26,8: =B26&" | "&C26&" | "&D26&" | "&F26&" | "&G26
+_Sökindex 27,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H27)), MAX($A$2:A26)+1, 0))
+_Sökindex 27,2: ='Leverantörer'!A29
+_Sökindex 27,3: ="Leverantör | "&'Leverantörer'!B29
+_Sökindex 27,4: ='Leverantörer'!D29
+_Sökindex 27,5: ='Leverantörer'!E29
+_Sökindex 27,6: ='Leverantörer'!I29&" | Stopp: "&IF(ISNUMBER('Leverantörer'!J29),TEXT('Leverantörer'!J29,"HH:MM"),'Leverantörer'!J29)
+_Sökindex 27,7: ='Leverantörer'!N29
+_Sökindex 27,8: =B27&" | "&C27&" | "&D27&" | "&F27&" | "&G27
+_Sökindex 28,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H28)), MAX($A$2:A27)+1, 0))
+_Sökindex 28,2: ='Frakt & Logistik'!A5
+_Sökindex 28,3: ="Frakt | "&'Frakt & Logistik'!B5
+_Sökindex 28,4: ='Frakt & Logistik'!D5
+_Sökindex 28,5: ='Frakt & Logistik'!E5
+_Sökindex 28,6: =IF('Frakt & Logistik'!F5<>"-","Tel: "&'Frakt & Logistik'!F5,'Frakt & Logistik'!C5)
+_Sökindex 28,7: =IF('Frakt & Logistik'!G5<>"-",'Frakt & Logistik'!G5&" | ","")&'Frakt & Logistik'!H5
+_Sökindex 28,8: =B28&" | "&C28&" | "&D28&" | "&F28&" | "&G28
+_Sökindex 29,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H29)), MAX($A$2:A28)+1, 0))
+_Sökindex 29,2: ='Frakt & Logistik'!A6
+_Sökindex 29,3: ="Frakt | "&'Frakt & Logistik'!B6
+_Sökindex 29,4: ='Frakt & Logistik'!D6
+_Sökindex 29,5: ='Frakt & Logistik'!E6
+_Sökindex 29,6: =IF('Frakt & Logistik'!F6<>"-","Tel: "&'Frakt & Logistik'!F6,'Frakt & Logistik'!C6)
+_Sökindex 29,7: =IF('Frakt & Logistik'!G6<>"-",'Frakt & Logistik'!G6&" | ","")&'Frakt & Logistik'!H6
+_Sökindex 29,8: =B29&" | "&C29&" | "&D29&" | "&F29&" | "&G29
+_Sökindex 30,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H30)), MAX($A$2:A29)+1, 0))
+_Sökindex 30,2: ='Frakt & Logistik'!A7
+_Sökindex 30,3: ="Frakt | "&'Frakt & Logistik'!B7
+_Sökindex 30,4: ='Frakt & Logistik'!D7
+_Sökindex 30,5: ='Frakt & Logistik'!E7
+_Sökindex 30,6: =IF('Frakt & Logistik'!F7<>"-","Tel: "&'Frakt & Logistik'!F7,'Frakt & Logistik'!C7)
+_Sökindex 30,7: =IF('Frakt & Logistik'!G7<>"-",'Frakt & Logistik'!G7&" | ","")&'Frakt & Logistik'!H7
+_Sökindex 30,8: =B30&" | "&C30&" | "&D30&" | "&F30&" | "&G30
+_Sökindex 31,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H31)), MAX($A$2:A30)+1, 0))
+_Sökindex 31,2: ='Frakt & Logistik'!A8
+_Sökindex 31,3: ="Frakt | "&'Frakt & Logistik'!B8
+_Sökindex 31,4: ='Frakt & Logistik'!D8
+_Sökindex 31,5: ='Frakt & Logistik'!E8
+_Sökindex 31,6: =IF('Frakt & Logistik'!F8<>"-","Tel: "&'Frakt & Logistik'!F8,'Frakt & Logistik'!C8)
+_Sökindex 31,7: =IF('Frakt & Logistik'!G8<>"-",'Frakt & Logistik'!G8&" | ","")&'Frakt & Logistik'!H8
+_Sökindex 31,8: =B31&" | "&C31&" | "&D31&" | "&F31&" | "&G31
+_Sökindex 32,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H32)), MAX($A$2:A31)+1, 0))
+_Sökindex 32,2: ='Frakt & Logistik'!A9
+_Sökindex 32,3: ="Frakt | "&'Frakt & Logistik'!B9
+_Sökindex 32,4: ='Frakt & Logistik'!D9
+_Sökindex 32,5: ='Frakt & Logistik'!E9
+_Sökindex 32,6: =IF('Frakt & Logistik'!F9<>"-","Tel: "&'Frakt & Logistik'!F9,'Frakt & Logistik'!C9)
+_Sökindex 32,7: =IF('Frakt & Logistik'!G9<>"-",'Frakt & Logistik'!G9&" | ","")&'Frakt & Logistik'!H9
+_Sökindex 32,8: =B32&" | "&C32&" | "&D32&" | "&F32&" | "&G32
+_Sökindex 33,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H33)), MAX($A$2:A32)+1, 0))
+_Sökindex 33,2: ='Frakt & Logistik'!A10
+_Sökindex 33,3: ="Frakt | "&'Frakt & Logistik'!B10
+_Sökindex 33,4: ='Frakt & Logistik'!D10
+_Sökindex 33,5: ='Frakt & Logistik'!E10
+_Sökindex 33,6: =IF('Frakt & Logistik'!F10<>"-","Tel: "&'Frakt & Logistik'!F10,'Frakt & Logistik'!C10)
+_Sökindex 33,7: =IF('Frakt & Logistik'!G10<>"-",'Frakt & Logistik'!G10&" | ","")&'Frakt & Logistik'!H10
+_Sökindex 33,8: =B33&" | "&C33&" | "&D33&" | "&F33&" | "&G33
+_Sökindex 34,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H34)), MAX($A$2:A33)+1, 0))
+_Sökindex 34,2: ='Frakt & Logistik'!A11
+_Sökindex 34,3: ="Frakt | "&'Frakt & Logistik'!B11
+_Sökindex 34,4: ='Frakt & Logistik'!D11
+_Sökindex 34,5: ='Frakt & Logistik'!E11
+_Sökindex 34,6: =IF('Frakt & Logistik'!F11<>"-","Tel: "&'Frakt & Logistik'!F11,'Frakt & Logistik'!C11)
+_Sökindex 34,7: =IF('Frakt & Logistik'!G11<>"-",'Frakt & Logistik'!G11&" | ","")&'Frakt & Logistik'!H11
+_Sökindex 34,8: =B34&" | "&C34&" | "&D34&" | "&F34&" | "&G34
+_Sökindex 35,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H35)), MAX($A$2:A34)+1, 0))
+_Sökindex 35,2: ='Frakt & Logistik'!A12
+_Sökindex 35,3: ="Frakt | "&'Frakt & Logistik'!B12
+_Sökindex 35,4: ='Frakt & Logistik'!D12
+_Sökindex 35,5: ='Frakt & Logistik'!E12
+_Sökindex 35,6: =IF('Frakt & Logistik'!F12<>"-","Tel: "&'Frakt & Logistik'!F12,'Frakt & Logistik'!C12)
+_Sökindex 35,7: =IF('Frakt & Logistik'!G12<>"-",'Frakt & Logistik'!G12&" | ","")&'Frakt & Logistik'!H12
+_Sökindex 35,8: =B35&" | "&C35&" | "&D35&" | "&F35&" | "&G35
+_Sökindex 36,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H36)), MAX($A$2:A35)+1, 0))
+_Sökindex 36,2: ='Frakt & Logistik'!A13
+_Sökindex 36,3: ="Frakt | "&'Frakt & Logistik'!B13
+_Sökindex 36,4: ='Frakt & Logistik'!D13
+_Sökindex 36,5: ='Frakt & Logistik'!E13
+_Sökindex 36,6: =IF('Frakt & Logistik'!F13<>"-","Tel: "&'Frakt & Logistik'!F13,'Frakt & Logistik'!C13)
+_Sökindex 36,7: =IF('Frakt & Logistik'!G13<>"-",'Frakt & Logistik'!G13&" | ","")&'Frakt & Logistik'!H13
+_Sökindex 36,8: =B36&" | "&C36&" | "&D36&" | "&F36&" | "&G36
+_Sökindex 37,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H37)), MAX($A$2:A36)+1, 0))
+_Sökindex 37,2: ='E-post & System'!A5
+_Sökindex 37,3: ="IT/Mail | "&'E-post & System'!B5
+_Sökindex 37,4: ='E-post & System'!D5
+_Sökindex 37,5: ='E-post & System'!E5
+_Sökindex 37,6: ='E-post & System'!C5
+_Sökindex 37,7: ='E-post & System'!F5
+_Sökindex 37,8: =B37&" | "&C37&" | "&D37&" | "&F37&" | "&G37
+_Sökindex 38,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H38)), MAX($A$2:A37)+1, 0))
+_Sökindex 38,2: ='E-post & System'!A6
+_Sökindex 38,3: ="IT/Mail | "&'E-post & System'!B6
+_Sökindex 38,4: ='E-post & System'!D6
+_Sökindex 38,5: ='E-post & System'!E6
+_Sökindex 38,6: ='E-post & System'!C6
+_Sökindex 38,7: ='E-post & System'!F6
+_Sökindex 38,8: =B38&" | "&C38&" | "&D38&" | "&F38&" | "&G38
+_Sökindex 39,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H39)), MAX($A$2:A38)+1, 0))
+_Sökindex 39,2: ='E-post & System'!A7
+_Sökindex 39,3: ="IT/Mail | "&'E-post & System'!B7
+_Sökindex 39,4: ='E-post & System'!D7
+_Sökindex 39,5: ='E-post & System'!E7
+_Sökindex 39,6: ='E-post & System'!C7
+_Sökindex 39,7: ='E-post & System'!F7
+_Sökindex 39,8: =B39&" | "&C39&" | "&D39&" | "&F39&" | "&G39
+_Sökindex 40,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H40)), MAX($A$2:A39)+1, 0))
+_Sökindex 40,2: ='E-post & System'!A8
+_Sökindex 40,3: ="IT/Mail | "&'E-post & System'!B8
+_Sökindex 40,4: ='E-post & System'!D8
+_Sökindex 40,5: ='E-post & System'!E8
+_Sökindex 40,6: ='E-post & System'!C8
+_Sökindex 40,7: ='E-post & System'!F8
+_Sökindex 40,8: =B40&" | "&C40&" | "&D40&" | "&F40&" | "&G40
+_Sökindex 41,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H41)), MAX($A$2:A40)+1, 0))
+_Sökindex 41,2: ='E-post & System'!A9
+_Sökindex 41,3: ="IT/Mail | "&'E-post & System'!B9
+_Sökindex 41,4: ='E-post & System'!D9
+_Sökindex 41,5: ='E-post & System'!E9
+_Sökindex 41,6: ='E-post & System'!C9
+_Sökindex 41,7: ='E-post & System'!F9
+_Sökindex 41,8: =B41&" | "&C41&" | "&D41&" | "&F41&" | "&G41
+_Sökindex 42,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H42)), MAX($A$2:A41)+1, 0))
+_Sökindex 42,2: ='E-post & System'!A10
+_Sökindex 42,3: ="IT/Mail | "&'E-post & System'!B10
+_Sökindex 42,4: ='E-post & System'!D10
+_Sökindex 42,5: ='E-post & System'!E10
+_Sökindex 42,6: ='E-post & System'!C10
+_Sökindex 42,7: ='E-post & System'!F10
+_Sökindex 42,8: =B42&" | "&C42&" | "&D42&" | "&F42&" | "&G42
+_Sökindex 43,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H43)), MAX($A$2:A42)+1, 0))
+_Sökindex 43,2: ='E-post & System'!A11
+_Sökindex 43,3: ="IT/Mail | "&'E-post & System'!B11
+_Sökindex 43,4: ='E-post & System'!D11
+_Sökindex 43,5: ='E-post & System'!E11
+_Sökindex 43,6: ='E-post & System'!C11
+_Sökindex 43,7: ='E-post & System'!F11
+_Sökindex 43,8: =B43&" | "&C43&" | "&D43&" | "&F43&" | "&G43
+_Sökindex 44,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H44)), MAX($A$2:A43)+1, 0))
+_Sökindex 44,2: ='E-post & System'!A12
+_Sökindex 44,3: ="IT/Mail | "&'E-post & System'!B12
+_Sökindex 44,4: ='E-post & System'!D12
+_Sökindex 44,5: ='E-post & System'!E12
+_Sökindex 44,6: ='E-post & System'!C12
+_Sökindex 44,7: ='E-post & System'!F12
+_Sökindex 44,8: =B44&" | "&C44&" | "&D44&" | "&F44&" | "&G44
+_Sökindex 45,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H45)), MAX($A$2:A44)+1, 0))
+_Sökindex 45,2: ='E-post & System'!A13
+_Sökindex 45,3: ="IT/Mail | "&'E-post & System'!B13
+_Sökindex 45,4: ='E-post & System'!D13
+_Sökindex 45,5: ='E-post & System'!E13
+_Sökindex 45,6: ='E-post & System'!C13
+_Sökindex 45,7: ='E-post & System'!F13
+_Sökindex 45,8: =B45&" | "&C45&" | "&D45&" | "&F45&" | "&G45
+_Sökindex 46,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H46)), MAX($A$2:A45)+1, 0))
+_Sökindex 46,2: ='Personal & Säkerhet'!A6
+_Sökindex 46,3: ="Personal | Användarkonto"
+_Sökindex 46,4: ='Personal & Säkerhet'!A6
+_Sökindex 46,5: ='Personal & Säkerhet'!B6
+_Sökindex 46,6: ='Personal & Säkerhet'!E6
+_Sökindex 46,7: ='Personal & Säkerhet'!F6
+_Sökindex 46,8: =B46&" | "&C46&" | "&D46&" | "&F46&" | "&G46
+_Sökindex 47,1: =IF(TRIM('Översikt & Sök'!$B$9)="", 0, IF(ISNUMBER(SEARCH(TRIM('Översikt & Sök'!$B$9), H47)), MAX($A$2:A46)+1, 0))
+_Sökindex 47,2: ='Personal & Säkerhet'!A7
+_Sökindex 47,3: ="Personal | Användarkonto"
+_Sökindex 47,4: ='Personal & Säkerhet'!A7
+_Sökindex 47,5: ='Personal & Säkerhet'!B7
+_Sökindex 47,6: ='Personal & Säkerhet'!E7
+_Sökindex 47,7: ='Personal & Säkerhet'!F7
+_Sökindex 47,8: =B47&" | "&C47&" | "&D47&" | "&F47&" | "&G47
+=== _Lösenordsvalv ===

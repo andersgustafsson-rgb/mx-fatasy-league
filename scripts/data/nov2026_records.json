@@ -1,0 +1,23 @@
+[
+  {"name":"Ekelöf, Jadwiga","date":"2026-11-23","fom":"13:00","tom":"21:30","klRast":"17:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Ekelöf, Jadwiga","date":"2026-11-18","fom":"13:00","tom":"21:45","klRast":"16:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Ekelöf, Jadwiga","date":"2026-11-16","fom":"08:30","tom":"16:30","klRast":"12:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Ekelöf, Jadwiga","date":"2026-11-04","fom":"13:00","tom":"21:30","klRast":"16:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Jarl, Anita","date":"2026-11-26","fom":"06:30","tom":"15:30","klRast":"12:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Jarl, Anita","date":"2026-11-20","fom":"06:30","tom":"15:45","orsak":"Arbtid kontering"},
+  {"name":"Jarl, Anita","date":"2026-11-11","fom":"06:30","tom":"15:45","klRast":"12:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Lussagnet, Ann-Christine","date":"2026-11-24","fom":"06:45","tom":"15:00","klRast":"12:00","rast":"30","orsak":"Arbtid kontering"},
+  {"name":"Ahlberg, Carina","date":"2026-11-17","fom":"20:40","tom":"07:27","orsak":"Poäng inst kort ledig"},
+  {"name":"Ahlberg, Carina","date":"2026-11-22","fom":"15:00","tom":"15:59","orsak":"Poäng inst kort ledig"},
+  {"name":"Andersson, Viktoria","date":"2026-11-09","fom":"20:45","tom":"07:00","orsak":"Poäng inst kort ledig"},
+  {"name":"Hansson, Linda","date":"2026-11-13","fom":"15:00","tom":"17:38","orsak":"Poäng inst kort ledig"},
+  {"name":"Lindfors, Marie","date":"2026-11-06","fom":"21:15","tom":"07:10","orsak":"Poäng inst kort ledig"},
+  {"name":"Westesson, Sofia","date":"2026-11-25","fom":"20:36","tom":"07:10","orsak":"Poäng åter StBy/Förskj"},
+  {"name":"Westesson, Sofia","date":"2026-11-06","fom":"06:39","tom":"15:09","orsak":"Poäng åter StBy/Förskj"},
+  {"name":"France, Martina","date":"2026-11-25","fom":"20:40","tom":"07:13","orsak":"Poäng åter StBy/Förskj"},
+  {"name":"Westesson, Sofia","date":"2026-11-01","fom":"06:45","tom":"15:00","orsak":"Stand by schema"},
+  {"name":"Östergren, Camilla","date":"2026-11-26","fom":"06:45","tom":"15:00","klRast":"12:00","rast":"30","orsak":"Stand by schema"},
+  {"name":"Hansson, Linda","date":"2026-11-28","fom":"06:45","tom":"15:00","orsak":"Stand by schema"},
+  {"name":"Ahmed, Amira","date":"2026-11-05","fom":"20:45","tom":"07:00","orsak":"Stand by ledig"},
+  {"name":"Holm Månsson, Isabell","date":"2026-11-07","fom":"07:54","tom":"15:13","orsak":"Extra närvaro (peng)"}
+]

@@ -1013,6 +1013,21 @@ def podcast_data_options():
 	return _podcast_cors(make_response(("", 204)))
 
 
+@bp.get("/public/podcast-latest")
+def podcast_latest():
+	"""Latest Spotify episode id for homepage «new podcast» glow (public, cached)."""
+	try:
+		from services.podcast_spotify_latest import get_podcast_latest_payload
+
+		payload = get_podcast_latest_payload()
+		if not payload:
+			return _podcast_cors(jsonify({"ok": False, "episodeId": None}))
+		return _podcast_cors(jsonify({"ok": True, **payload}))
+	except Exception as e:
+		print(f"podcast_latest: {e}")
+		return _podcast_cors(jsonify({"ok": False, "episodeId": None}))
+
+
 @bp.get("/public/podcast-data")
 def podcast_data():
 	"""Public read-only briefing for podcast assistants (no auth, no PII).

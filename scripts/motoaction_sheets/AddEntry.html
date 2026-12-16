@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top" />
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; padding: 0; background: #f4f6f9; color: #1a1a1a; }
+    .wrap { padding: 12px 16px 16px; }
+    h1 { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid #c5d0de;
+      background: #fff; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .tab.active { background: #2e4a66; color: #fff; border-color: #2e4a66; box-shadow: inset 0 -3px 0 #e67e22; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    label { display: block; font-size: 11px; font-weight: 600; color: #444; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #b8c4d0; border-radius: 6px; font-size: 13px;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .full { grid-column: 1 / -1; }
+    .pin-box {
+      margin-top: 14px; padding: 12px; border: 2px solid #d4a017; border-radius: 10px; background: #fffdf5;
+    }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    .btn {
+      padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn-save { background: #1e3a5f; color: #fff; }
+    .btn-save:disabled { opacity: 0.5; cursor: wait; }
+    .msg { font-size: 12px; margin-top: 8px; min-height: 18px; }
+    .err { color: #b00020; }
+    .ok { color: #0d6b3a; }
+    .pw-row { display: flex; gap: 8px; }
+    .pw-row input { flex: 1; }
+    .pw-row button { flex-shrink: 0; padding: 8px 12px; border-radius: 6px; border: 1px solid #b8c4d0; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>+ Lägg till ny post i Motoaction-registret</h1>
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+    <div class="pin-box">
+      <label for="pin">Bekräfta med PIN-kod *</label>
+      <input id="pin" type="password" placeholder="Ange PIN" autocomplete="off" />
+    </div>
+    <div class="actions">
+      <button class="btn btn-save" id="saveBtn" type="button">Spara i arket</button>
+      <span class="msg" id="msg"></span>
+    </div>
+  </div>
+  <script>
+    var TABS = <?!= JSON.stringify(tabs) ?>;
+    var active = <?!= JSON.stringify(defaultTab) ?>;
+
+    function el(tag, cls, html) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (html !== undefined) e.innerHTML = html;
+      return e;
+    }
+
+    function field(id, label, type, placeholder, opts, value) {
+      var wrap = el("div");
+      wrap.innerHTML = "<label for=\"" + id + "\">" + label + "</label>";
+      var input;
+      if (type === "textarea") {
+        input = el("textarea");
+        input.id = id;
+        if (placeholder) input.placeholder = placeholder;
+      } else if (type === "select") {
+        input = el("select");
+        input.id = id;
+        (opts || []).forEach(function (o) {
+          var opt = el("option");
+          opt.value = o;
+          opt.textContent = o;
+          input.appendChild(opt);
+        });
+      } else {
+        input = el("input");
+        input.type = type || "text";
+        input.id = id;
+        if (placeholder) input.placeholder = placeholder;
+        if (type === "time") {
+          input.step = 60;
+          input.value = value || "15:00";
+        } else if (value) {
+          input.value = value;
+        }
+      }
+      wrap.appendChild(input);
+      return wrap;
+    }
+
+    function buildPanels() {
+      var tabsEl = document.getElementById("tabs");
+      var panelsEl = document.getElementById("panels");
+      TABS.forEach(function (t) {
+        var tabBtn = el("button", "tab" + (t.id === active ? " active" : ""), t.label);
+        tabBtn.type = "button";
+        tabBtn.dataset.tab = t.id;
+        tabBtn.onclick = function () { setTab(t.id); };
+        tabsEl.appendChild(tabBtn);
+
+        var panel = el("div", "panel" + (t.id === active ? " active" : ""));
+        panel.id = "panel-" + t.id;
+        var grid = el("div", "grid");
+        t.fields.forEach(function (f) {
+          var box = field(f.id, f.label, f.type, f.ph, f.opts, f.value);
+          if (f.full) box.classList.add("full");
+          grid.appendChild(box);
+        });
+        panel.appendChild(grid);
+        panelsEl.appendChild(panel);
+      });
+    }
+
+    function setTab(id) {
+      active = id;
+      document.querySelectorAll(".tab").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.tab === id);
+      });
+      document.querySelectorAll(".panel").forEach(function (p) {
+        p.classList.toggle("active", p.id === "panel-" + id);
+      });
+    }
+
+    function collectPayload() {
+      var tab = TABS.filter(function (t) { return t.id === active; })[0];
+      var data = { tab: active, pin: document.getElementById("pin").value };
+      tab.fields.forEach(function (f) {
+        var node = document.getElementById(f.id);
+        data[f.id] = node ? node.value : "";
+      });
+      return data;
+    }
+
+    document.getElementById("saveBtn").onclick = function () {
+      var msg = document.getElementById("msg");
+      msg.textContent = "";
+      msg.className = "msg";
+      var btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      var payload = collectPayload();
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false;
+          msg.textContent = res;
+          msg.className = "msg ok";
+          document.getElementById("pin").value = "";
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          msg.textContent = err.message || String(err);
+          msg.className = "msg err";
+        })
+        .saveNewEntry(payload);
+    };
+
+    buildPanels();
+  </script>
+</body>
+</html>

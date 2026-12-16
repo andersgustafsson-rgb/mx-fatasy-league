@@ -1,0 +1,141 @@
+--- row 1 ---
+[1] OBS — DEN HÄR FILEN ÄR .XLSX (EXCEL / DESKTOP)
+
+--- row 2 ---
+[1] Stegen nedan (Pop-up, menyn Lösenordslås, Apps Script) gäller endast om du flyttar arbetsboken till Google Kalkylark online.
+
+--- row 3 ---
+[1] I Excel: rullgardiner, sök och flikar fungerar. Lösenordskolumnen är maskerad tills valvet är upplåst (timer fungerar inte utan skript).
+
+--- row 4 ---
+[1]   AKTIVERA POP-UP & CTRL+Z-SÄKRAT LÖSENORDSLÅS I GOOGLE SHEETS (1 MINUT)
+
+--- row 5 ---
+[1]   Eftersom PIN-koden matas in i en Pop-up-ruta (aldrig i en cell) kan ingen någonsin trycka Ångra (Ctrl+Z) för att få fram den!
+
+--- row 7 ---
+[1] Steg 1
+[2] Öppna filen i Google Sheets (Arkiv -> Spara som Google Kalkylark om det står .XLSX högst upp) och klicka på Tillägg -> Apps Script i menyn.
+
+--- row 8 ---
+[1] Steg 2
+
+--- row 9 ---
+[1] Steg 3
+
+--- row 11 ---
+[1]   KOPIERA APPS SCRIPT-KODEN NEDAN (Cell A9)
+
+--- row 12 ---
+[1] function onOpen() {
+  lockPasswordsSilent_();
+  SpreadsheetApp.getUi()
+    .createMenu('🔐 Lösenordslås')
+    .addItem('🔎 Sök & visa lösenord i Pop-up (0 spår i arket)', 'searchPasswordPopup')
+    .addItem('🔍 Visa lösenord för markerad rad (Pop-up)', 'peekSelectedRowPassword')
+    .addSeparator()
+    .addItem('🔓 Lås upp alla tabeller i 60 sekunder', 'unlockFor60Seconds')
+    .addItem('🔒 Lås alla lösenord direkt', 'lockNow')
+    .addToUi();
+}
+
+function getMasterPin_() {
+  var vault = SpreadsheetApp.getActive().getSheetByName('_Lösenordsvalv');
+  return vault ? String(vault.getRange('B4').getValue()).trim() : '7735';
+}
+
+function lockPasswordsSilent_() {
+  var vault = SpreadsheetApp.getActive().getSheetByName('_Lösenordsvalv');
+  if (vault) vault.getRange('B5').setValue(0);
+}
+
+function lockNow() {
+  lockPasswordsSilent_();
+  SpreadsheetApp.flush();
+  SpreadsheetApp.getActive().toast('Alla lösenord är nu låsta och dolda.', '🔒 Låst', 4);
+}
+
+// 100% CTRL+Z-SÄKERT: Sök valfritt namn + PIN i pop-up -> Visas bara i en ruta på skärmen!
+function searchPasswordPopup() {
+  var ui = SpreadsheetApp.getUi();
+  var qRes = ui.prompt('🔎 Hitta lösenord', 'Skriv del av leverantör eller konto (t.ex. dbc, bihr, sales, shipmondo):', ui.ButtonSet.OK_CANCEL);
+  if (qRes.getSelectedButton() !== ui.Button.OK) return;
+  var query = qRes.getResponseText().trim().toLowerCase();
+  if (!query) return;
+
+  var pinRes = ui.prompt('🔐 Verifiera PIN', 'Ange PIN-kod:', ui.ButtonSet.OK_CANCEL);
+  if (pinRes.getSelectedButton() !== ui.Button.OK) return;
+  if (pinRes.getResponseText().trim() !== getMasterPin_()) {
+    ui.alert('❌ Fel PIN-kod!');
+    return;
+  }
+
+  var vault = SpreadsheetApp.getActive().getSheetByName('_Lösenordsvalv');
+  var data = vault.getRange(8, 1, vault.getLastRow() - 7, 4).getValues();
+  var matches = [];
+  for (var i = 0; i < data.length; i++) {
+    var group = String(data[i][1]);
+    var actor = String(data[i][2]);
+    var secret = String(data[i][3]);
+    if (actor.toLowerCase().indexOf(query) !== -1 || group.toLowerCase().indexOf(query) !== -1) {
+      matches.push('• ' + actor + ' (' + group + '):   ' + secret);
+    }
+  }
+  if (matches.length === 0) {
+    ui.alert('Inga konton matchade: ' + query);
+  } else {
+    ui.alert('🔑 Träffar (' + matches.length + ' st) — Inget sparas i celler eller Ångra-historik', matches.join('\n\n'), ui.ButtonSet.OK);
+  }
+}
+
+// Visa lösenord för raden du klickat på (fungerar även på träffraderna i Översikt & Sök!)
+function peekSelectedRowPassword() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActive();
+  var sheet = ss.getActiveSheet();
+  var row = sheet.getActiveCell().getRow();
+  var actorName = String(sheet.getRange(row, 1).getValue()).trim();
+  if (!actorName || actorName.indexOf('Träff') === 0 || actorName.indexOf('Leverantör') === 0) {
+    ui.alert('Klicka först på en rad med en leverantör eller ett konto (t.ex. i sökresultatet eller Leverantörer-fliken).');
+    return;
+  }
+
+  var res = ui.prompt('🔍 Visa lösenord för: ' + actorName, 'Ange PIN-kod:', ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  if (res.getResponseText().trim() !== getMasterPin_()) {
+    ui.alert('❌ Fel PIN-kod!');
+    return;
+  }
+
+  var vault = ss.getSheetByName('_Lösenordsvalv');
+  var data = vault.getRange(8, 1, vault.getLastRow() - 7, 4).getValues();
+  for (var i = 0; i < data.length; i++) {
+    if (String(data[i][2]).trim() === actorName) {
+      ui.alert('🔑 ' + actorName, 'Lösenord:   ' + data[i][3], ui.ButtonSet.OK);
+      return;
+    }
+  }
+  ui.alert('Hittade inget sparat lösenord för: ' + actorName);
+}
+
+// Låser upp tabellerna i 60 sekunder via utgångstid (PIN skrivs aldrig i cell, och tiden löper ut av sig själv!)
+function unlockFor60Seconds() {
+  var ui = SpreadsheetApp.getUi();
+  var res = ui.prompt('🔓 Lås upp tabeller i 60 sek', 'Ange PIN-kod:', ui.ButtonSet.OK_CANCEL);
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  if (res.getResponseText().trim() !== getMasterPin_()) {
+    ui.alert('❌ Fel PIN-kod!');
+    return;
+  }
+
+  var ss = SpreadsheetApp.getActive();
+  var vault = ss.getSheetByName('_Lösenordsvalv');
+  var expireTime = new Date(new Date().getTime() + 60 * 1000);
+  vault.getRange('B5').setValue(expireTime);
+  SpreadsheetApp.flush();
+  ss.toast('Lösenorden visas i 60 sekunder. Även med Ctrl+Z går tidsfristen ut automatiskt!', '🔓 Upplåst (60s)', 10);
+  Utilities.sleep(60000);
+  lockPasswordsSilent_();
+  SpreadsheetApp.flush();
+  ss.toast('60 sekunder har gått – alla lösenord är dolda igen.', '🔒 Auto-låst', 5);
+}

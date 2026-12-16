@@ -1,0 +1,75 @@
+{
+  "sheets": [
+    {
+      "name": "Översikt & Sök",
+      "rows": 35,
+      "cols": 6,
+      "validations": []
+    },
+    {
+      "name": "Leverantörer",
+      "rows": 39,
+      "cols": 14,
+      "validations": [
+        {
+          "type": "list",
+          "allowBlank": true,
+          "formula1": "\"SEK,EUR,-\"",
+          "formula2": null,
+          "sqref": "H5:H39"
+        },
+        {
+          "type": "list",
+          "allowBlank": true,
+          "formula1": "\"MC & Tillbehör,Verktyg & Skydd,El & Belysning,Dropship & Övrigt\"",
+          "formula2": null,
+          "sqref": "B5:B39"
+        },
+        {
+          "type": "list",
+          "allowBlank": true,
+          "formula1": "\"PostNord,DHL,UPS,Schenker,DSV,PostNord / UPS,-\"",
+          "formula2": null,
+          "sqref": "I5:I39"
+        }
+      ]
+    },
+    {
+      "name": "Frakt & Logistik",
+      "rows": 13,
+      "cols": 8,
+      "validations": []
+    },
+    {
+      "name": "E-post & System",
+      "rows": 13,
+      "cols": 6,
+      "validations": []
+    },
+    {
+      "name": "Personal & Säkerhet",
+      "rows": 16,
+      "cols": 6,
+      "validations": []
+    },
+    {
+      "name": "Installation Lås (1 min)",
+      "rows": 9,
+      "cols": 3,
+      "validations": []
+    },
+    {
+      "name": "_Sökindex",
+      "rows": 47,
+      "cols": 8,
+      "validations": []
+    },
+    {
+      "name": "_Lösenordsvalv",
+      "rows": 52,
+      "cols": 4,
+      "validations": []
+    }
+  ],
+  "defined_names": []
+}

@@ -1,0 +1,45 @@
+19,1:   FRAKTKALKYLATOR PER LEVERANTÖR (Klicka ▼ i B20)
+19,4:   KRONOLOGISKA ORDERSTOPP UNDER DAGEN
+20,1: Välj leverantör (▼ lista):
+20,2: dbc
+20,3: <- Klicka på pilen eller börja skriva leverantör
+20,4: Morgon (ASAP)
+20,5: Jopa & IXS
+20,6: För utleverans samma dag
+21,1: Planerat ordervärde:
+21,2: 1450.0
+21,3: ="Valuta: " & IFERROR(INDEX('Leverantörer'!$H$5:$H$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "-") & " (Fraktfritt vid: " & IFERROR(INDEX('Leverantörer'!$F$5:$F$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "-") & ")"
+21,4: 11:00
+21,5: DBC Finland
+21,6: Tidigaste fasta stopp!
+22,1: Inloggning / Kundnr:
+22,2: =IFERROR(INDEX('Leverantörer'!$D$5:$D$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "-")
+22,4: 12:00
+22,5: Hoj24
+22,6: Billigast frakt före 12:00
+23,1: Lösenord:
+23,2: =IFERROR(INDEX('Leverantörer'!$E$5:$E$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "-")
+23,4: 14:00
+23,5: PSE Parts & Aneta
+23,6: + Knobby på FREDAGAR!
+24,1: Transportör & Stopp:
+24,2: =IFERROR(INDEX('Leverantörer'!$I$5:$I$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)) & " | Stopp: " & IF(ISNUMBER(INDEX('Leverantörer'!$J$5:$J$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0))), TEXT(INDEX('Leverantörer'!$J$5:$J$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "HH:MM"), INDEX('Leverantörer'!$J$5:$J$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0))), "-")
+24,4: 14:30
+24,5: Luna
+24,6: DSV
+25,1: Orderstatus just nu:
+25,2: =IFERROR(INDEX('Leverantörer'!$K$5:$K$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "-")
+25,4: 15:00
+25,5: DBC, Bihr, Skydda, Jobman
+25,6: Största stoppblocket
+26,1: Fraktresultat:
+26,2: =IFERROR(IF(ISNUMBER(INDEX('Leverantörer'!$F$5:$F$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0))), IF($B$21>=INDEX('Leverantörer'!$F$5:$F$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "FRI FRAKT UPPNÅDD!", "Saknas " & (INDEX('Leverantörer'!$F$5:$F$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0))-$B$21) & " " & INDEX('Leverantörer'!$H$5:$H$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)) & " till fri frakt"), IF(ISNUMBER(INDEX('Leverantörer'!$G$5:$G$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0))), "Fast frakt: " & INDEX('Leverantörer'!$G$5:$G$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)) & " " & INDEX('Leverantörer'!$H$5:$H$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "Ingen fraktgräns angiven")), "-")
+26,4: 16:30
+26,5: Knobby (Mån–Tor)
+26,6: Fredagar kl. 14:00
+27,1: Notering / Villkor:
+27,2: =IFERROR(INDEX('Leverantörer'!$N$5:$N$29, MATCH($B$20, 'Leverantörer'!$A$5:$A$29, 0)), "-")
+27,4: 18:00
+27,5: Parts Europe (2 konton)
+27,6: + Skydda veckoorder TISDAGAR!
+29,1:   LEVERANTÖRER PER TRANSPORTÖR

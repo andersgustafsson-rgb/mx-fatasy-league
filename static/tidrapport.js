@@ -2298,14 +2298,30 @@ function perDayHoursFromRow(row, hourCols) {
  * Klockrader: 1 dag + 1 tillfälle när timmar räknas in — men flerdygnsperioder (t.ex. sjuk 1/9–31/12)
  * klipps mot vald månad via överlapp, inte «startdatum måste ligga i månaden».
  */
-function rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, filtOverride) {
+function firstParsedDateInRow(row, colsInOrder) {
+  const seen = new Set();
+  for (const col of colsInOrder) {
+    if (!col || seen.has(col)) continue;
+    seen.add(col);
+    const d = parseIsoDate(row[col]);
+    if (d) return d;
+  }
+  return null;
+}
+
+function rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, filtOverride, colDatumOnly) {
   // Viktigt: explicit null betyder «ingen månadsfilter» (månadsmall Jan–Jul).
   // `filtOverride || getUi…` skulle annars falla tillbaka till UI-månaden.
   const filt = arguments.length >= 5 ? filtOverride : getUiMonthYearFilter();
 
-  let d0 = colDatumFom ? parseIsoDate(row[colDatumFom]) : null;
+  const tf = hourCols.colFom ? parseTimeToHours(row[hourCols.colFom]) : null;
+  const tt = hourCols.colTom ? parseTimeToHours(row[hourCols.colTom]) : null;
+  const hasClock = tf != null && tt != null;
   const tomRaw = colDatumTom ? row[colDatumTom] : "";
-  const openEnded = !colDatumTom || isOpenEndedTomToken(tomRaw);
+  let d0 = firstParsedDateInRow(row, [colDatumFom, colDatumOnly, colDatumTom]);
+  // Tomt slutdatum = TV för sjuk/Omf-rader, men stämpexport med Kl Fom/Tom = en enskild dag (inte × hela månaden).
+  let openEnded = !colDatumTom || isOpenEndedTomToken(tomRaw);
+  if (hasClock && !cleanStr(tomRaw)) openEnded = false;
   let d1 = openEnded ? null : parseIsoDate(tomRaw);
 
   // Öppen period (TV / tillsvidare / tom Tom): räkna t.o.m. vald månads slut (eller årets slut).
@@ -2322,14 +2338,15 @@ function rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, filtO
   }
   if (d0 && !d1) d1 = d0;
   if (!d0 && d1) d0 = d1;
+  if (hasClock && d0 && !parseIsoDate(tomRaw)) {
+    d1 = d0;
+    openEnded = false;
+  }
 
   const spanDays = d0 && d1 ? daysInclusiveUtc(d0, d1) : 0;
-  const isMultiDay = spanDays > 1 || openEnded;
+  const isMultiDay = spanDays > 1 || (openEnded && !hasClock);
 
-  const tf = hourCols.colFom ? parseTimeToHours(row[hourCols.colFom]) : null;
-  const tt = hourCols.colTom ? parseTimeToHours(row[hourCols.colTom]) : null;
-
-  if (tf != null && tt != null) {
+  if (hasClock) {
     const h = resolveRowNetHours(row, hourCols);
     if (!(Number(h) > 0)) return { hours: null, days: 0, occ: 0 };
 
@@ -2599,22 +2616,45 @@ function tryParseVerticalBeslutslista(raw) {
   return rows.length ? { headers, rows } : null;
 }
 
+/** Första raden namn + andra datum (Visma-stämpel utan rubrikblock). */
+function looksLikeStampVerticalRecordStart(lines) {
+  const name = cleanStr(lines[0]);
+  const d = cleanStr(lines[1]);
+  if (!name || name.length < 3 || normHeader(name) === "namn") return false;
+  return /^\d{4}-\d{2}-\d{2}$/.test(d);
+}
+
 /**
- * Vertikal stämpelexport: behåll tomma fält (positionsbaserat) så Kl rast / Rast / Typ landar rätt.
+ * Visma hoppar ibland en tom rad (Bemanningstyp/Proc/Org) → «A» hamnar i Orsak och orsakstexten i Bemanningstyp.
  */
-function tryParseVerticalStampLista(raw) {
-  const lines = String(raw ?? "")
-    .replace(/^\uFEFF/, "")
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .map((l) => cleanStr(l));
+function repairStampVerticalRow(row) {
+  const typ = cleanStr(row.Typ);
+  let orsak = cleanStr(row.Orsak);
+  const bem = cleanStr(row.Bemanningstyp);
+  const proc = cleanStr(row.Proc);
 
-  if (!matchVerticalHeaderBlock(lines, STAMP_VERTICAL_HEADERS)) return null;
+  if ((orsak === "A" || orsak === "a") && bem.length > 1) {
+    row.Typ = typ || "A";
+    row.Orsak = bem;
+    row.Bemanningstyp = "";
+    orsak = bem;
+  } else if ((orsak === "A" || orsak === "a") && proc.length > 1) {
+    row.Typ = typ || "A";
+    row.Orsak = proc;
+    orsak = proc;
+  }
+  if (!orsak && bem.length > 2 && !/^\d[\d\sA-Za-z-]*$/.test(bem)) {
+    row.Orsak = bem;
+    row.Bemanningstyp = "";
+  }
+  return row;
+}
 
+function parseStampVerticalRecords(lines, startIdx) {
   const headers = [...STAMP_VERTICAL_HEADERS];
-  let i = STAMP_VERTICAL_HEADERS.length;
-  const rows = [];
   const nFields = headers.length;
+  let i = startIdx;
+  const rows = [];
 
   while (i < lines.length) {
     while (i < lines.length && !lines[i] && !isVerticalRecordSeparator(lines[i])) i += 1;
@@ -2624,7 +2664,6 @@ function tryParseVerticalStampLista(raw) {
       continue;
     }
 
-    // Ta nFields rader (inkl. tomma) eller tills separator — padda vid behov
     const vals = [];
     while (vals.length < nFields && i < lines.length && !isVerticalRecordSeparator(lines[i])) {
       vals.push(lines[i] || "");
@@ -2637,17 +2676,38 @@ function tryParseVerticalStampLista(raw) {
     const row = {};
     for (let c = 0; c < nFields; c += 1) row[headers[c]] = vals[c] || "";
 
+    repairStampVerticalRow(row);
+
     const name = cleanStr(row.Namn);
     const datum = cleanStr(row.Datum);
     if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) continue;
-    // Aggregate förväntar Datum Fom/Tom — spegla en-dags Datum
     row["Datum Fom"] = datum;
     row["Datum Tom"] = datum;
     rows.push(row);
   }
 
-  // Inkludera Datum Fom/Tom i headers så validering/aggregate hittar dem
-  const headersOut = [...headers, "Datum Fom", "Datum Tom"];
+  return rows;
+}
+
+/**
+ * Vertikal stämpelexport: behåll tomma fält (positionsbaserat) så Kl rast / Rast / Typ landar rätt.
+ */
+function tryParseVerticalStampLista(raw) {
+  const lines = String(raw ?? "")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((l) => cleanStr(l));
+
+  let start = 0;
+  if (matchVerticalHeaderBlock(lines, STAMP_VERTICAL_HEADERS)) {
+    start = STAMP_VERTICAL_HEADERS.length;
+  } else if (!looksLikeStampVerticalRecordStart(lines)) {
+    return null;
+  }
+
+  const rows = parseStampVerticalRecords(lines, start);
+  const headersOut = [...STAMP_VERTICAL_HEADERS, "Datum Fom", "Datum Tom"];
   return rows.length ? { headers: headersOut, rows } : null;
 }
 
@@ -2851,10 +2911,11 @@ function resolveDatumCols(headers) {
   );
   // Stämpexport med enbart «Datum» (saknar Datum Tom): enstaka dag per rad — inte TV till månadsslut.
   // Utan detta multipliceras t.ex. nattpass i feb med alla kvarvarande arbetsdagar (~205 h istället för ~30 h).
+  const colDatumOnly = pickCol(headers, ["Datum"]);
   if (colDatumFom && !colDatumTom && normHeader(colDatumFom) === "datum") {
     colDatumTom = colDatumFom;
   }
-  return { colDatumFom, colDatumTom };
+  return { colDatumFom, colDatumTom, colDatumOnly };
 }
 
 function validateHeadersForAggregate(headers) {
@@ -2905,7 +2966,7 @@ function aggregateParsed(headers, rows, opts = null) {
   const colOmf = pickCol(headers, ["Omf", "Omfattning"]);
   const colOrsak = pickCol(headers, ORSAK_HEADER_ALIASES);
   const colMerge = pickCol(headers, [MERGE_SOURCE_COL, MERGE_SOURCE_COL_FALLBACK]);
-  const { colDatumFom, colDatumTom } = resolveDatumCols(headers);
+  const { colDatumFom, colDatumTom, colDatumOnly } = resolveDatumCols(headers);
   const colFirstSickDay = pickCol(headers, ["1:a Sjdag", "1:a sjukdag", "Första sjukdag", "Forsta sjukdag", "1a sjdag"]);
   const hourCols = { colFom, colTom, colRast, colTimDag, colOmf };
 
@@ -2940,7 +3001,7 @@ function aggregateParsed(headers, rows, opts = null) {
       const source = cleanStr(row[colMerge]) || "Okänd del";
       // IMPORTANT: vid «Samlad period» klipper vi per del/månad (label), inte efter UI:s nuvarande Månad/År.
       const rowFilt = parseMonthYearFromLabel(source) || filt;
-      const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, rowFilt);
+      const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, rowFilt, colDatumOnly);
       if (b.hours === 0 && b.days === 0 && b.occ === 0) continue;
       if (b.hours == null || (!(Number(b.hours) > 0) && !(Number(b.days) > 0) && !(Number(b.occ) > 0))) {
         skippedNoTime += 1;
@@ -3028,7 +3089,7 @@ function aggregateParsed(headers, rows, opts = null) {
       skippedNoName += 1;
       continue;
     }
-    const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, filt);
+    const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, filt, colDatumOnly);
     if (b.hours === 0 && b.days === 0 && b.occ === 0) continue;
     if (b.hours == null || (!(Number(b.hours) > 0) && !(Number(b.days) > 0) && !(Number(b.occ) > 0))) {
       skippedNoTime += 1;
@@ -3872,7 +3933,7 @@ function computeHoursByMonthFromPaste(text) {
   try {
     const { headers, rows } = parseTable(text);
     if (!headers?.length || !rows?.length) return byMonth;
-    const { colDatumFom, colDatumTom } = resolveDatumCols(headers);
+    const { colDatumFom, colDatumTom, colDatumOnly } = resolveDatumCols(headers);
     const colTimDag = pickCol(headers, ["Tim/dag", "Tim dag", "Timmar/dag", "Hours/day", "Hours per day"]);
     const colOmf = pickCol(headers, ["Omf", "Omfattning"]);
     const colFom = pickCol(headers, ["Kl Fom", "Kl. Fom", "Från", "From", "Fom", "F.o.m"]);
@@ -3880,15 +3941,14 @@ function computeHoursByMonthFromPaste(text) {
     const colRast = pickCol(headers, ["Rast", "Kl rast", "Break"]);
     const hourCols = { colFom, colTom, colRast, colTimDag, colOmf };
     for (const row of rows) {
+      const d0 = firstParsedDateInRow(row, [colDatumFom, colDatumOnly, colDatumTom]);
+      if (!d0) continue;
+      const y = d0.getFullYear();
       for (let m1 = 1; m1 <= 12; m1 += 1) {
-        // Om raden har datum: räkna bara den månaden. Utan datum: hoppa.
-        const d0 = colDatumFom ? parseIsoDate(row[colDatumFom]) : null;
-        if (!d0) continue;
-        const y = d0.getFullYear();
         const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, {
           year: y,
           month: m1,
-        });
+        }, colDatumOnly);
         if (!(Number(b.hours) > 0)) continue;
         byMonth.set(m1, (byMonth.get(m1) || 0) + b.hours);
       }
@@ -4942,11 +5002,11 @@ function renderAll(state) {
     const colTimDag = pickCol(headers, ["Tim/dag", "Tim dag", "Timmar/dag", "Hours/day", "Hours per day"]);
     const colOmf = pickCol(headers, ["Omf", "Omfattning"]);
     const colOrsak = pickCol(headers, ORSAK_HEADER_ALIASES);
-    const { colDatumFom, colDatumTom } = resolveDatumCols(headers);
+    const { colDatumFom, colDatumTom, colDatumOnly } = resolveDatumCols(headers);
     const colFirstSickDay = pickCol(headers, ["1:a Sjdag", "1:a sjukdag", "Första sjukdag", "Forsta sjukdag", "1a sjdag"]);
     const hourCols = { colFom, colTom, colRast, colTimDag, colOmf };
 
-    if (!colDatumFom && !colDatumTom) {
+    if (!colDatumFom && !colDatumTom && !colDatumOnly) {
       els.statusText.textContent =
         "Helår-läget behöver en datumkolumn (t.ex. «Datum Fom»/«Datum Tom» eller «Datum»). Byt tillbaka till «Per person» eller klistra in exporten som innehåller datum.";
       return;
@@ -4974,7 +5034,7 @@ function renderAll(state) {
       }
 
       for (let m1 = 1; m1 <= 12; m1 += 1) {
-        const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, { year, month: m1 });
+        const b = rowContributionBreakdown(row, hourCols, colDatumFom, colDatumTom, { year, month: m1 }, colDatumOnly);
         const v = measure === "days" ? b.days : b.hours;
         if (!(Number(v) > 0)) continue;
         if (!monthTotals.has(m1)) monthTotals.set(m1, new Map());

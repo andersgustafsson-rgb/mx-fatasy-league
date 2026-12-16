@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 20, in <module>
+    defined = [d.name for d in wb.defined_names.definedName if d.name and (name in str(d.attr_text) or '!' not in str(d.attr_text))]
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DefinedNameDict' object has no attribute 'definedName'
