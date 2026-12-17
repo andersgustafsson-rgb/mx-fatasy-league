@@ -18,6 +18,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Angel Stadium, Anaheim, CA",
         "timezone_label": "PT",
+        "start_time": (11, 30),
         "blurb": "Säsongsöppnare i Angel Stadium — SX:s klassiska startarena i södra Kalifornien. 250 West kör här.",
         "highlights": ["Säsongsöppnare", "250 West", "Klassisk SX-arena"],
     },
@@ -29,6 +30,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Snapdragon Stadium, San Diego, CA",
         "timezone_label": "PT",
+        "start_time": (9, 30),
         "blurb": "Runda 2 i Snapdragon Stadium (ca 35 000 platser), hemmaarena för SDSU Aztecs. San Diego har kört SX sedan 1980; Snapdragon tog över 2023.",
         "highlights": ["250 West", "Snapdragon Stadium", "Early-season West"],
     },
@@ -40,6 +42,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": True,
         "venue": "Angel Stadium, Anaheim, CA",
         "timezone_label": "PT",
+        "start_time": (9, 30),
         "blurb": "Andra Anaheim-besöket — Triple Crown (tre mains, poäng summeras). Ofta en av säsongens mest dramatiska kvällar.",
         "highlights": ["Triple Crown", "250 West", "Tre mains"],
     },
@@ -51,6 +54,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Alamodome, San Antonio, TX",
         "timezone_label": "CT",
+        "start_time": (11, 30),
         "blurb": "Första SX-besöket någonsin i Alamodome. Ny Texas-arena på schemat efter många år med Houston/Arlington.",
         "highlights": ["Debut 2027", "Alamodome", "250 West"],
     },
@@ -62,6 +66,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Raymond James Stadium, Tampa, FL",
         "timezone_label": "ET",
+        "start_time": (13, 0),
         "blurb": "Återkomst till Raymond James Stadium (Buccaneers). Florida-runda där 250 East tar över efter West-starten.",
         "highlights": ["250 East", "Återkomst", "Raymond James"],
     },
@@ -74,6 +79,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_st_jude_love_moto": True,
         "venue": "State Farm Stadium, Glendale, AZ",
         "timezone_label": "MST",
+        "start_time": (10, 30),
         "blurb": "St. Jude Love Moto Stop Cancer i State Farm Stadium. East/West Showdown — 450 + båda 250-coasts samma kväll.",
         "highlights": ["Love Moto Stop Cancer", "East/West Showdown", "State Farm Stadium"],
     },
@@ -85,6 +91,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Ford Field, Detroit, MI",
         "timezone_label": "ET",
+        "start_time": (12, 0),
         "blurb": "Inomhus på Ford Field (Lions). Tidigarelagt 2027 — Midwestern-runda med typiskt tekniskt underlag.",
         "highlights": ["250 East", "Ford Field", "Inomhus"],
     },
@@ -96,6 +103,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": True,
         "venue": "AT&T Stadium, Arlington, TX",
         "timezone_label": "CT",
+        "start_time": (11, 0),
         "blurb": "Triple Crown i AT&T Stadium (Cowboys) — tre mains, poäng summeras. 250 West kör här.",
         "highlights": ["Triple Crown", "250 West", "AT&T Stadium"],
     },
@@ -107,7 +115,8 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Daytona International Speedway, Daytona Beach, FL",
         "timezone_label": "ET",
-        "blurb": "Daytona International Speedway — unikt underlag och layout. 250 East. Banbild publiceras ofta senare än övriga rundor.",
+        "start_time": (13, 0),
+        "blurb": "Daytona International Speedway — unikt underlag och layout. 250 East.",
         "highlights": ["250 East", "Daytona Speedway", "Standard (1 main)"],
     },
     {
@@ -118,6 +127,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Lucas Oil Stadium, Indianapolis, IN",
         "timezone_label": "ET",
+        "start_time": (12, 0),
         "blurb": "East/West Showdown i Lucas Oil Stadium. Inomhus, tät bana och ofta avgörande för 250-ställningen.",
         "highlights": ["East/West Showdown", "Lucas Oil Stadium", "Inomhus"],
     },
@@ -130,6 +140,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_military_appreciation": True,
         "venue": "Lumen Field, Seattle, WA",
         "timezone_label": "PT",
+        "start_time": (9, 0),
         "blurb": "Military Appreciation Day i Lumen Field (Seahawks). SX i Seattle sedan 1978 — den här omgången hyllar militären. 250 West.",
         "highlights": ["Military Appreciation Day", "250 West", "Lumen Field"],
     },
@@ -141,6 +152,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": True,
         "venue": "Gillette Stadium, Foxborough, MA",
         "timezone_label": "ET",
+        "start_time": (12, 0),
         "blurb": "Triple Crown + East/West Showdown i Gillette Stadium (Patriots) — tre mains och båda 250-coasts samma kväll.",
         "highlights": ["Triple Crown", "East/West Showdown", "Gillette Stadium"],
     },
@@ -152,6 +164,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "M&T Bank Stadium, Baltimore, MD",
         "timezone_label": "ET",
+        "start_time": (12, 0),
         "blurb": "Första SX någonsin i Baltimore / M&T Bank Stadium (Ravens). Första stadium-SX i DMV på 44 år. FanFest + kval från ca 08:00 lokal tid.",
         "highlights": ["Debut 2027", "M&T Bank Stadium", "250 East"],
     },
@@ -163,6 +176,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "MetLife Stadium, East Rutherford, NJ",
         "timezone_label": "ET",
+        "start_time": (12, 0),
         "blurb": "MetLife Stadium (Giants/Jets) i New York-metro. Storöstkust-publik och sen-säsongs intensitet.",
         "highlights": ["250 East", "MetLife Stadium", "NY/NJ"],
     },
@@ -174,6 +188,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Acrisure Stadium, Pittsburgh, PA",
         "timezone_label": "ET",
+        "start_time": (12, 0),
         "blurb": "East/West Showdown i Acrisure Stadium (Steelers) — comeback till Pittsburgh.",
         "highlights": ["East/West Showdown", "Acrisure Stadium", "Pittsburgh-comeback"],
     },
@@ -185,6 +200,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Empower Field at Mile High, Denver, CO",
         "timezone_label": "MT",
+        "start_time": (10, 0),
         "blurb": "250 West på mile-high höjd i Empower Field. Tunn luft = motor/kondition blir extra viktigt.",
         "highlights": ["250 West", "Mile High", "Höjd ~1600 m"],
     },
@@ -196,6 +212,7 @@ SX_2027: list[dict[str, Any]] = [
         "is_triple_crown": False,
         "venue": "Rice-Eccles Stadium, Salt Lake City, UT",
         "timezone_label": "MT",
+        "start_time": (10, 0),
         "blurb": "SX-finalen — East/West Showdown i Rice-Eccles Stadium. Titlar avgörs ofta här innan Pro Motocross.",
         "highlights": ["SX-final", "East/West Showdown", "Rice-Eccles"],
     },
@@ -462,6 +479,8 @@ def ensure_ama_2027_calendar(
                 ).first()
             )
         tz = tz_fn(race["name"])
+        st = race.get("start_time")
+        start_time_val = dt_time(st[0], st[1]) if st else None
         if existing:
             existing.series_id = series_row.id
             existing.series = series_code
@@ -469,6 +488,8 @@ def ensure_ama_2027_calendar(
             existing.phase = "regular"
             existing.point_multiplier = 1.0
             existing.timezone = tz
+            if start_time_val is not None:
+                existing.start_time = start_time_val
             if coast is not None:
                 existing.coast_250 = coast
             if "is_triple_crown" in race:
@@ -484,6 +505,7 @@ def ensure_ama_2027_calendar(
                 is_triple_crown=1 if race.get("is_triple_crown") else 0,
                 coast_250=coast,
                 timezone=tz,
+                start_time=start_time_val,
                 series_id=series_row.id,
                 phase="regular",
                 is_qualifying=False,

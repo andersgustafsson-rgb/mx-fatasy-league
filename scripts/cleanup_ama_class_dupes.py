@@ -106,25 +106,25 @@ def main() -> int:
     with app.app_context():
         actions: list[str] = []
 
-        # --- Cooper Webb: fake 250 (527) is actually WSX results; merge into wsx_sx1 936 ---
-        webb_ama = Rider.query.get(463)
-        webb_fake250 = Rider.query.get(527)
-        webb_wsx = Rider.query.get(936)
-        if webb_fake250 and webb_fake250.class_name == "250cc":
-            if webb_wsx and webb_wsx.class_name == "wsx_sx1":
-                # Prefer keeping 527 (has WSX results) as wsx_sx1, merge 936 → 527, drop 936
+        # --- Cooper Webb: fake 250 (527) holds WSX rows; keep AMA 450 + one wsx_sx1 ---
+        webb_rows = Rider.query.filter(Rider.name == "Cooper Webb").all()
+        webb_ama = next((r for r in webb_rows if r.class_name == "450cc"), None)
+        webb_wsx = next((r for r in webb_rows if r.class_name == "wsx_sx1"), None)
+        webb_fake250 = next((r for r in webb_rows if r.class_name == "250cc"), None)
+        if webb_fake250:
+            if webb_wsx and webb_wsx.id != webb_fake250.id:
                 actions.append(
-                    f"Webb: reclass id=527 250cc→wsx_sx1, remap id=936→527, delete 936 "
-                    f"(450 id={webb_ama.id if webb_ama else None} kept)"
+                    f"Webb: merge fake-250 id={webb_fake250.id} → wsx_sx1 id={webb_wsx.id}, "
+                    f"delete {webb_fake250.id} (450 id={webb_ama.id if webb_ama else None} kept)"
                 )
                 if not dry:
-                    webb_fake250.class_name = "wsx_sx1"
-                    webb_fake250.coast_250 = None
-                    db.session.flush()
-                    _remap_all(936, 527)
-                    _delete_rider(936)
+                    _remap_all(webb_fake250.id, webb_wsx.id)
+                    _delete_rider(webb_fake250.id)
             else:
-                actions.append("Webb: reclass id=527 250cc→wsx_sx1 (no wsx twin)")
+                actions.append(
+                    f"Webb: reclass fake-250 id={webb_fake250.id} 250cc→wsx_sx1 "
+                    f"(450 id={webb_ama.id if webb_ama else None} kept)"
+                )
                 if not dry:
                     webb_fake250.class_name = "wsx_sx1"
                     webb_fake250.coast_250 = None
