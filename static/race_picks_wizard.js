@@ -1301,7 +1301,18 @@
       cfg.class450 === 'wsx_sx1' ||
       String(cfg.label450 || '').toUpperCase() === 'SX1'
     );
-    cfg.hasU17 = !!(cfg.hasU17 || cfg.classU17 === 'mxsm_u17');
+    // Template always passes classU17='mxsm_u17' even for SX/MX — never infer hasU17 from that alone
+    // (that made Anaheim show "Nästa: U17" after 250). U17 is MXSM-only.
+    cfg.hasU17 = !!cfg.hasU17;
+    if (!cfg.isMXSM) {
+      cfg.hasU17 = false;
+    } else if (
+      !cfg.hasU17 &&
+      typeof document !== 'undefined' &&
+      document.querySelector('#picks-wizard .wizard-step[data-wizard-class="u17"]')
+    ) {
+      cfg.hasU17 = true;
+    }
     if (typeof cfg.hasMx1 === 'undefined') cfg.hasMx1 = true;
     if (typeof cfg.hasMx2 === 'undefined') cfg.hasMx2 = true;
     cfg.skipsWildcard = !!(cfg.skipsWildcard || cfg.isWSX || cfg.isMXGP || cfg.isMXSM);
