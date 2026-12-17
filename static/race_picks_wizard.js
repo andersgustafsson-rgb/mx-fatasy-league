@@ -549,6 +549,37 @@
     }
   }
 
+  function forceStepVisibility(stepNum) {
+    const s = Number(stepNum);
+    let shown = null;
+    document.querySelectorAll('#picks-wizard .wizard-step').forEach((el) => {
+      const n = Number(el.dataset.step);
+      const on = Number.isFinite(n) && n === s;
+      el.classList.toggle('wizard-step-active', on);
+      if (on) {
+        el.removeAttribute('hidden');
+        el.hidden = false;
+        el.style.display = 'block';
+        shown = el;
+      } else {
+        el.setAttribute('hidden', '');
+        el.hidden = true;
+        el.style.display = 'none';
+      }
+    });
+    if (!shown) {
+      const fallback =
+        document.querySelector(`#picks-wizard .wizard-step[data-step="${s}"]`) ||
+        document.querySelector('#picks-wizard .wizard-step');
+      if (fallback) {
+        fallback.classList.add('wizard-step-active');
+        fallback.removeAttribute('hidden');
+        fallback.hidden = false;
+        fallback.style.display = 'block';
+      }
+    }
+  }
+
   function showStep(step, opts = {}) {
     const steps = Math.max(1, Number(totalSteps) || 1);
     let s = Number(step);
@@ -558,21 +589,7 @@
       window.ensureWizardDropdownsReady();
     }
     currentStep = s;
-
-    document.querySelectorAll('.wizard-step').forEach((el) => {
-      const n = Number(el.dataset.step);
-      el.classList.toggle('wizard-step-active', n === s);
-      el.hidden = n !== s;
-    });
-
-    const anyVisible = document.querySelector('.wizard-step.wizard-step-active:not([hidden])');
-    if (!anyVisible) {
-      const fallback = document.querySelector(`.wizard-step[data-step="${s}"]`);
-      if (fallback) {
-        fallback.classList.add('wizard-step-active');
-        fallback.hidden = false;
-      }
-    }
+    forceStepVisibility(s);
 
     const next = $('wizard-btn-next');
 
@@ -1190,21 +1207,26 @@
 
     if (forms) {
       if (showFullSummary) {
-        // Overview: hide holeshot forms — Redigera opens them again
-        if (!forms.querySelector('.wizard-adjust-panel')) {
-          const panel = document.createElement('details');
-          panel.className = 'wizard-adjust-panel';
-          panel.innerHTML =
-            '<summary>' + (isEn() ? 'Adjust holeshot' : 'Justera holeshot') + ((cfg.skipsWildcard || cfg.isWSX || cfg.isMXGP) ? '' : ' & wildcard') + '</summary>';
-          while (forms.firstChild) {
-            panel.appendChild(forms.firstChild);
+        // Only collapse forms when overview HTML actually painted (avoid blank page).
+        const overviewOk = !!(el && el.querySelector('.wizard-overview-toolbar'));
+        if (!overviewOk) {
+          forms.classList.remove('is-collapsed', 'is-editing');
+        } else {
+          if (!forms.querySelector('.wizard-adjust-panel')) {
+            const panel = document.createElement('details');
+            panel.className = 'wizard-adjust-panel';
+            panel.innerHTML =
+              '<summary>' + (isEn() ? 'Adjust holeshot' : 'Justera holeshot') + ((cfg.skipsWildcard || cfg.isWSX || cfg.isMXGP) ? '' : ' & wildcard') + '</summary>';
+            while (forms.firstChild) {
+              panel.appendChild(forms.firstChild);
+            }
+            forms.appendChild(panel);
           }
-          forms.appendChild(panel);
+          const panel = forms.querySelector('.wizard-adjust-panel');
+          if (panel) panel.open = false;
+          forms.classList.remove('is-editing');
+          forms.classList.add('is-collapsed');
         }
-        const panel = forms.querySelector('.wizard-adjust-panel');
-        if (panel) panel.open = false;
-        forms.classList.remove('is-editing');
-        forms.classList.add('is-collapsed');
       } else if (isEditWalkback) {
         if (!forms.querySelector('.wizard-adjust-panel')) {
           const panel = document.createElement('details');
@@ -1338,6 +1360,31 @@
     refreshUI();
   }
 
+  function ensureVisibleUi() {
+    try {
+      forceStepVisibility(currentStep || bonusStep());
+      const summary = $('wizard-picks-summary');
+      const forms = $('wizard-step-3-forms');
+      const complete = !!cfg.picksComplete || isPicksFullyComplete();
+      if (complete && step3ShowingSummary && !isEditWalkback) {
+        if (!summary || !summary.querySelector('.wizard-overview-toolbar')) {
+          renderPicksSummary();
+        }
+        if (summary && !summary.querySelector('.wizard-overview-toolbar') && forms) {
+          forms.classList.remove('is-collapsed');
+        }
+      }
+      const shell = $('picks-wizard');
+      shell?.classList.remove('is-booting');
+      document.getElementById('picks-wizard-shell')?.classList.remove('is-loading');
+    } catch (e) {
+      console.error('ensureVisibleUi failed', e);
+      const forms = $('wizard-step-3-forms');
+      forms?.classList.remove('is-collapsed');
+      forceStepVisibility(bonusStep());
+    }
+  }
+
   function markSubmitted() {
     cfg.picksComplete = true;
     window._picksSubmittedOnServer = true;
@@ -1385,6 +1432,7 @@
     persistStep,
     refresh: refreshUI,
     renderSummary: renderPicksSummary,
+    ensureVisibleUi,
     markSubmitted,
     markUnsubmitted,
     syncWildcardRollLockedState,

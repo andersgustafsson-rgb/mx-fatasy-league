@@ -197,12 +197,17 @@
 }
 
 .wizard-step {
-  display: none;
+  display: none !important;
   animation: wizardFadeIn 0.35s ease;
 }
 
+/* Must beat HTML [hidden] { display:none !important } from the UA stylesheet */
 .wizard-step.wizard-step-active {
-  display: block;
+  display: block !important;
+}
+
+.wizard-step.wizard-step-active[hidden] {
+  display: block !important;
 }
 
 @keyframes wizardFadeIn {
