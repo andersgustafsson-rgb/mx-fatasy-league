@@ -564,29 +564,33 @@ def build_paris_weekend_results_detail(
 
 
 def _find_riders_by_names(names: tuple[str, ...], class_name: str) -> list[Rider]:
-    """Resolve roster names; create lightweight rider rows when missing (Paris tippa)."""
+    """Resolve roster names; create lightweight rider rows when missing (Paris tippa).
+
+    CRITICAL: Never reclass AMA ``450cc``/``250cc`` (or other championship) rows to
+    ``wsx_sx1``/``wsx_sx2``. Early Paris seed did that and wiped Jett/Hunter Lawrence
+    from SX tippa lists. Always create a separate Paris/WSX class row instead.
+    """
     out: list[Rider] = []
     default_price = 200000 if class_name == "wsx_sx1" else 80000
+    ama_classes = frozenset({"450cc", "250cc", "mxgp", "mx2", "mxsm_mx1", "mxsm_mx2", "mxsm_u17"})
     for raw in names:
         name = (raw or "").strip()
         if not name:
             continue
-        # Prefer the WSX/Paris class row so we don't steal AMA 450/250 duplicates.
+        # 1) Exact Paris/WSX class row
         r = (
             Rider.query.filter(db.func.lower(Rider.name) == name.lower())
             .filter(Rider.class_name == class_name)
             .first()
         )
-        if r is None:
-            r = Rider.query.filter(db.func.lower(Rider.name) == name.lower()).first()
+        # 2) Existing Paris stub under any wsx class (may need reclass within Paris)
         if r is None:
             r = (
-                Rider.query.filter(Rider.name.ilike(f"%{name}%"))
-                .filter(Rider.class_name == class_name)
+                Rider.query.filter(db.func.lower(Rider.name) == name.lower())
+                .filter(Rider.series_participation == "paris")
+                .filter(Rider.class_name.in_(("wsx_sx1", "wsx_sx2")))
                 .first()
             )
-        if r is None:
-            r = Rider.query.filter(Rider.name.ilike(f"%{name}%")).first()
         if r is None:
             r = Rider(
                 name=name,
@@ -594,15 +598,27 @@ def _find_riders_by_names(names: tuple[str, ...], class_name: str) -> list[Rider
                 price=default_price,
                 series_participation="paris",
             )
+            # Copy number/brand from AMA twin when present (display only — do not touch AMA row)
+            ama_twin = (
+                Rider.query.filter(db.func.lower(Rider.name) == name.lower())
+                .filter(Rider.class_name.in_(tuple(ama_classes)))
+                .first()
+            )
+            if ama_twin:
+                r.rider_number = ama_twin.rider_number
+                r.bike_brand = ama_twin.bike_brand
+                r.price = int(ama_twin.price or default_price)
             db.session.add(r)
             db.session.flush()
             print(f"[PARIS-SEED] created rider: {name!r} ({class_name})")
         elif (r.class_name or "") != class_name:
             # Only reclass Paris stub rows — never flip AMA/WSX championship rows
-            # (e.g. Mitchell Harrison is WSX SX1 but Paris SX2).
-            if (r.series_participation or "").lower() == "paris":
+            if (r.series_participation or "").lower() == "paris" and (
+                r.class_name or ""
+            ) not in ama_classes:
                 r.class_name = class_name
             else:
+                # Safety: never mutate championship rows; always clone
                 r = Rider(
                     name=name,
                     class_name=class_name,

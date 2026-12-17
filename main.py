@@ -16948,6 +16948,39 @@ def apply_season_team_prices_2027_endpoint():
         return jsonify({"error": str(e)}), 500
 
 
+@app.post("/admin/riders/repair_paris_stolen_ama_classes")
+def repair_paris_stolen_ama_classes_endpoint():
+    """Restore AMA 450/250 tippa rows overwritten by early Paris SX seed → wsx_sx*.
+
+    See services.ama_rider_class_repair. Body: {\"dry_run\": true|false}.
+    """
+    if not is_admin_user():
+        return jsonify({"error": "admin_only"}), 403
+    body = request.get_json(silent=True) or {}
+    dry_run = bool(body.get("dry_run", True))
+    try:
+        from services.ama_rider_class_repair import repair_stolen_ama_rider_classes
+
+        result = repair_stolen_ama_rider_classes(dry_run=dry_run)
+        result["ok"] = True
+        if dry_run:
+            result["message"] = (
+                f"TEST — {result.get('stolen_found', 0)} AMA-förare saknar tippa-klass "
+                f"(Paris stal raderna till wsx). Inget skrivet."
+            )
+        else:
+            s = result.get("summary") or {}
+            result["message"] = (
+                f"Reparerade AMA-klasser: reclass={s.get('reclass', 0)}, "
+                f"nya twin={s.get('create_twin', 0)}, saknade skapade={s.get('create_missing', 0)}."
+            )
+        return jsonify(result)
+    except Exception as e:
+        db.session.rollback()
+        print(f"repair_paris_stolen_ama_classes: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 @app.post("/admin/riders/apply_ama_2027_numbers")
 def apply_ama_2027_national_numbers_endpoint():
     """Apply official AMA 2027 national/career numbers to 450cc + 250cc tippa riders."""
