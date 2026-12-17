@@ -6537,61 +6537,65 @@ function onPickChange(cls, pos, riderId = null) {
         deferLoadPickPortraits(initialMyPicks);
       }
 
-      if (!isParisTippa && wizardRoot && window.PicksWizard) {
-        const ps = pickSuggestions || {};
-        if (serverPicksComplete) {
-          window._picksSubmittedOnServer = true;
+      try {
+        if (!isParisTippa && wizardRoot && window.PicksWizard) {
+          const ps = pickSuggestions || {};
+          if (serverPicksComplete) {
+            window._picksSubmittedOnServer = true;
+          }
+          window.PicksWizard.init({
+            competitionId,
+            isWSX: isWSXSeries,
+            isMXGP: isMXGPSeries,
+            isMXSM: isMXSMSeries,
+            hasMx1: hasMx1,
+            hasMx2: hasMx2,
+            hasU17: hasU17,
+            skipsWildcard: skipsWildcard,
+            class450: ps.class_450 || tippaClass450,
+            class250: ps.class_250 || tippaClass250,
+            classU17: tippaClassU17,
+            label450: tippaLabel450,
+            label250: tippaLabel250,
+            labelU17: tippaLabelU17,
+            suggestions: ps,
+            startStep: initialWizardStep,
+            picksComplete: serverPicksComplete,
+          });
         }
-        window.PicksWizard.init({
-          competitionId,
-          isWSX: isWSXSeries,
-          isMXGP: isMXGPSeries,
-          isMXSM: isMXSMSeries,
-          hasMx1: hasMx1,
-          hasMx2: hasMx2,
-          hasU17: hasU17,
-          skipsWildcard: skipsWildcard,
-          class450: ps.class_450 || tippaClass450,
-          class250: ps.class_250 || tippaClass250,
-          classU17: tippaClassU17,
-          label450: tippaLabel450,
-          label250: tippaLabel250,
-          labelU17: tippaLabelU17,
-          suggestions: ps,
-          startStep: initialWizardStep,
-          picksComplete: serverPicksComplete,
-        });
-      }
 
-      if (hasLocalDraft) {
-        loadSavedPicksFromStorage();
-      }
-
-      if (!isParisTippa && wizardRoot && window.PicksWizard) {
-        if (typeof window.PicksWizard.initAfterDraftLoad === 'function') {
-          window.PicksWizard.initAfterDraftLoad();
-        } else if (typeof window.PicksWizard.refresh === 'function') {
-          window.PicksWizard.refresh();
+        if (hasLocalDraft) {
+          loadSavedPicksFromStorage();
         }
-      }
 
-      if (isParisTippa && typeof window.initParisRacePicks === 'function') {
-        const parisComplete = !!(parisInitialPicksUi && parisInitialPicksUi.complete);
-        if (parisComplete) window._picksSubmittedOnServer = true;
-        window.initParisRacePicks({
-          competitionId,
-          saturday: parisSaturday,
-          saturdayCompetitionId: parisSaturdayCompetitionId,
-          sundayCompetitionId: parisSundayCompetitionId,
-          otherEveningUrl: parisOtherEveningUrl,
-          otherEveningLabel: parisOtherEveningLabel,
-          initialParis: parisInitialPicks,
-          initialParisUi: parisInitialPicksUi,
-          picksComplete: parisComplete,
-        });
-      }
+        if (!isParisTippa && wizardRoot && window.PicksWizard) {
+          if (typeof window.PicksWizard.initAfterDraftLoad === 'function') {
+            window.PicksWizard.initAfterDraftLoad();
+          } else if (typeof window.PicksWizard.refresh === 'function') {
+            window.PicksWizard.refresh();
+          }
+        }
 
-      finishWizardBoot();
+        if (isParisTippa && typeof window.initParisRacePicks === 'function') {
+          const parisComplete = !!(parisInitialPicksUi && parisInitialPicksUi.complete);
+          if (parisComplete) window._picksSubmittedOnServer = true;
+          window.initParisRacePicks({
+            competitionId,
+            saturday: parisSaturday,
+            saturdayCompetitionId: parisSaturdayCompetitionId,
+            sundayCompetitionId: parisSundayCompetitionId,
+            otherEveningUrl: parisOtherEveningUrl,
+            otherEveningLabel: parisOtherEveningLabel,
+            initialParis: parisInitialPicks,
+            initialParisUi: parisInitialPicksUi,
+            picksComplete: parisComplete,
+          });
+        }
+      } catch (bootErr) {
+        console.error('Picks wizard boot failed:', bootErr);
+      } finally {
+        finishWizardBoot();
+      }
 
       if (initialMyPicks) {
         updatePicksStatus(initialMyPicks);
@@ -6647,7 +6651,7 @@ function setMainTrackmap(src, thumbEl) {
 }
 
 </script>
-<script src="{{ url_for('static', filename='race_picks_wizard.js') }}?v=mxsm-edit-brands-1"></script>
+<script src="{{ url_for('static', filename='race_picks_wizard.js') }}?v=wizard-step-guard-1"></script>
 {% if is_paris | default(false) %}
 <script src="{{ url_for('static', filename='paris_race_picks.js') }}?v=10"></script>
 {% endif %}
@@ -6682,7 +6686,11 @@ function setMainTrackmap(src, thumbEl) {
         var val = lang === 'en' ? el.dataset.i18nEn : el.dataset.i18nSv;
         if (val !== undefined) el.textContent = val;
       });
-      if (window.PicksWizard && typeof window.PicksWizard.renderSummary === 'function') {
+      if (
+        window._picksWizardReady &&
+        window.PicksWizard &&
+        typeof window.PicksWizard.renderSummary === 'function'
+      ) {
         window.PicksWizard.renderSummary();
       }
       if (typeof updatePicksStatus === 'function') {

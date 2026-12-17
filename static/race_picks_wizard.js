@@ -550,7 +550,10 @@
   }
 
   function showStep(step, opts = {}) {
-    const s = Math.max(1, Math.min(totalSteps, step));
+    const steps = Math.max(1, Number(totalSteps) || 1);
+    let s = Number(step);
+    if (!Number.isFinite(s)) s = 1;
+    s = Math.max(1, Math.min(steps, s));
     if (s < bonusStep() && typeof window.ensureWizardDropdownsReady === 'function') {
       window.ensureWizardDropdownsReady();
     }
@@ -561,6 +564,15 @@
       el.classList.toggle('wizard-step-active', n === s);
       el.hidden = n !== s;
     });
+
+    const anyVisible = document.querySelector('.wizard-step.wizard-step-active:not([hidden])');
+    if (!anyVisible) {
+      const fallback = document.querySelector(`.wizard-step[data-step="${s}"]`);
+      if (fallback) {
+        fallback.classList.add('wizard-step-active');
+        fallback.hidden = false;
+      }
+    }
 
     const next = $('wizard-btn-next');
 
@@ -1289,6 +1301,7 @@
       step3ShowingSummary = false;
       showStep(1, { skipSave: true });
     }
+    window._picksWizardReady = true;
   }
 
   function initAfterDraftLoad() {
