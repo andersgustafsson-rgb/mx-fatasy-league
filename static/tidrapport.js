@@ -3300,6 +3300,19 @@ function buildStatusColorMap(statuses) {
   return m;
 }
 
+/** After Orsak change: auto-check everyone who has hours for the current selection. */
+function resetNameChecksToPeopleWithHours(state) {
+  if (!state?.totals) return;
+  const totalsView = sliceTotalsByEmployee(state.totals, state.employeeName);
+  const people = computePeopleSorted(
+    totalsView,
+    state.selectedStatuses instanceof Set ? state.selectedStatuses : new Set(),
+    state
+  );
+  state.chartNameFilterEnabled = true;
+  state.chartNameFilter = new Set(people.map((p) => p.name));
+}
+
 function buildStatusFilters(statuses, selected) {
   els.statusFilters.innerHTML = "";
   const colorByStatus = buildStatusColorMap(statuses);
@@ -3316,7 +3329,9 @@ function buildStatusFilters(statuses, selected) {
     cb.addEventListener("change", () => {
       if (cb.checked) selected.add(st);
       else selected.delete(st);
-      safeRenderAll(window.__tidrapport_state);
+      const stState = window.__tidrapport_state;
+      if (stState) resetNameChecksToPeopleWithHours(stState);
+      safeRenderAll(stState);
       scheduleDraftSave();
     });
     const sw = document.createElement("span");
@@ -5447,6 +5462,7 @@ els.btnAll.addEventListener("click", () => {
   const fs = filterStatusesForUi(st);
   st.selectedStatuses = new Set(fs);
   buildStatusFilters(fs, st.selectedStatuses);
+  resetNameChecksToPeopleWithHours(st);
   safeRenderAll(st);
   scheduleDraftSave();
 });
@@ -5455,6 +5471,7 @@ els.btnNone.addEventListener("click", () => {
   const st = window.__tidrapport_state;
   st.selectedStatuses = new Set();
   buildStatusFilters(filterStatusesForUi(st), st.selectedStatuses);
+  resetNameChecksToPeopleWithHours(st);
   safeRenderAll(st);
   scheduleDraftSave();
 });
