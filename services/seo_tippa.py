@@ -308,9 +308,9 @@ def _tippa_smx_page_data() -> dict:
             "a_plain": "Nej. Konto, tips, ligor och leaderboard är gratis. Ingen betting — bara fantasypoäng.",
         },
         {
-            "q": "När är SMX Playoffs 2026?",
-            "a": "Enligt kalendern: Playoff 1 Columbus 12 september, Playoff 2 Carson/LA 19 september, Final Ridgedale 26 september. Se alltid datum och deadline i appen.",
-            "a_plain": "Enligt kalendern: Playoff 1 Columbus 12 september, Playoff 2 Carson/LA 19 september, Final Ridgedale 26 september. Se alltid datum och deadline i appen.",
+            "q": "När är SMX Playoffs 2027?",
+            "a": "Enligt kalendern: Playoff 1 den 11 september, Playoff 2 den 18 september och SMX Final den 25 september 2027. Arenorna var inte låsta när sidan uppdaterades — se alltid datum och deadline i appen.",
+            "a_plain": "Enligt kalendern: Playoff 1 den 11 september, Playoff 2 den 18 september och SMX Final den 25 september 2027. Arenorna var inte låsta när sidan uppdaterades — se alltid datum och deadline i appen.",
         },
         {
             "q": "Kan man tippa både 450 och 250 i SMX?",
@@ -322,38 +322,39 @@ def _tippa_smx_page_data() -> dict:
         "path": "/tippa-smx",
         "series_short": "SMX",
         "breadcrumb_name": "Tippa SMX",
-        "seo_title": "Tippa SMX / SuperMotocross — gratis fantasy SMX-spel | MX Fantasy League",
+        "seo_title": "Tippa SMX 2027 — SuperMotocross playoffs & final | MX Fantasy League",
         "seo_description": (
-            "Hur tippar man SuperMotocross (SMX) online? Gratis fantasy SMX-spel i MX Fantasy League: "
-            "Playoff 1–2 och Final — topp 6, holeshot och wildcard utan betting."
+            "Tippa SuperMotocross 2027: Playoff 1 (11 sep), Playoff 2 (18 sep) och SMX Final (25 sep). "
+            "Gratis fantasy — topp 6, holeshot och wildcard, utan betting."
         ),
         "seo_keywords": (
-            "tippa smx, tippa supermotocross, fantasy smx, supermotocross fantasy, "
-            "smx playoffs tippning, smx final fantasy, tippa smx sverige, "
+            "tippa smx 2027, tippa supermotocross, fantasy smx, supermotocross fantasy, "
+            "smx playoffs 2027, smx final fantasy, tippa smx sverige, "
             "gratis fantasy supermotocross, MX Fantasy League"
         ),
-        "h1": "Hur tippar jag SMX / SuperMotocross?",
+        "h1": "Hur tippar jag SMX / SuperMotocross 2027?",
         "lead": (
-            "Vill du tippa SuperMotocross (SMX) online? I MX Fantasy League tippar du "
-            "Playoff 1, Playoff 2 och SMX Final — gratis fantasy utan betting, på mx-fantasy.se."
+            "Vill du tippa SuperMotocross (SMX) 2027? Efter SX och MX körs tre slutspelsrundor: "
+            "Playoff 1 den 11 september, Playoff 2 den 18 september och SMX Final den 25 september. "
+            "I MX Fantasy League tippar du varje runda gratis — utan betting."
         ),
         "what_title": "Vad är tippa SMX / fantasy SuperMotocross?",
         "what_paragraphs": [
             (
-                "SMX World Championship är slutspelet efter AMA Supercross och Pro Motocross: "
-                "tre racehelger där de bästa från den kombinerade säsongen gör upp. "
+                "SMX World Championship 2027 är slutspelet efter AMA Supercross och Pro Motocross: "
+                "tre racehelger i september där de bästa från den kombinerade säsongen gör upp. "
                 "Playoff 2 ger dubbla poäng och Finalen trippla i den officiella SMX-titeln."
             ),
             (
-                "I MX Fantasy League tippar du inför varje SMX-runda precis som i SX/MX: "
-                "topp 6, holeshot och wildcard. Perfekt om du följer hela amerikanska säsongen "
-                "och vill ha ett smx-spel på svenska."
+                "I MX Fantasy League tippar du inför varje SMX-runda 2027 precis som i SX/MX: "
+                "topp 6, holeshot och wildcard. Arenorna publiceras närmare slutspelet — "
+                "datum och deadline syns alltid i appen."
             ),
         ],
         "steps": [
             "<strong class=\"text-white\">Skapa konto</strong> på mx-fantasy.se — gratis.",
-            "<strong class=\"text-white\">Välj SMX Finals</strong> när slutspelet är igång (efter Pro Motocross).",
-            "<strong class=\"text-white\">Öppna Playoff 1, 2 eller Finalen</strong> och tippa topp 6.",
+            "<strong class=\"text-white\">Välj SMX Finals 2027</strong> när slutspelet är igång (efter Pro Motocross).",
+            "<strong class=\"text-white\">Öppna Playoff 1 (11 sep), Playoff 2 (18 sep) eller Finalen (25 sep)</strong> och tippa topp 6.",
             "<strong class=\"text-white\">Lägg holeshot och wildcard</strong> innan deadline (ofta 2 h före start).",
             "<strong class=\"text-white\">Följ poängen</strong> — Finalen väger tyngst (3×).",
         ],
