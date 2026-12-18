@@ -4556,6 +4556,8 @@ function computePeopleSorted(totals, selectedStatuses, splitState) {
       for (const st of selectedStatuses) sum += by.get(st) || 0;
     }
     const sumOut = measure === "hours" ? round2(sum) : Math.round(sum);
+    // Skip zero after Orsak/measure filter — PERSONER/tabell/PNG ska bara räkna dem med tid.
+    if (!(Number(sumOut) > 0)) continue;
     rows.push({ name, sum: sumOut });
   }
   rows.sort((a, b) => (b.sum - a.sum) || a.name.localeCompare(b.name, "sv"));
