@@ -33,13 +33,14 @@ AMA_450 = "450cc"
 AMA_250 = "250cc"
 WSX_CLASSES = frozenset({"wsx_sx1", "wsx_sx2"})
 
-# Prefer these as 450 when restoring (Paris SX1 / known 450 stars).
+# Prefer these as 450 when restoring (known AMA 450 stars).
+# Do NOT put Paris SX1 names here just because they raced Paris —
+# Paris SX1 ≠ AMA 450 (Jo Shimoda is the cautionary tale).
 FORCE_450_NAMES = frozenset(
     {
         "Jett Lawrence",
         "Hunter Lawrence",
         "Aaron Plessinger",
-        # Jo Shimoda is 250 (East) — never force-450; Paris SX1 list was wrong.
         "Malcolm Stewart",
         "Cooper Webb",
         "Ken Roczen",
@@ -50,6 +51,28 @@ FORCE_450_NAMES = frozenset(
         "Haiden Deegan",
         "Kyle Chisholm",  # AMA 2027 national #11 — 450 tippa (not 250)
         "Luke Clout",
+        "Jordon Smith",  # Triumph 450 2027
+        "Mitchell Harrison",  # PRMX Yamaha 450 2027
+    }
+)
+
+# Hard block: never restore / force these into 450 (AMA 250 tippa).
+FORCE_250_NAMES = frozenset(
+    {
+        "Jo Shimoda",
+        "Cole Davies",
+        "Seth Hammaker",
+        "Nate Thrasher",
+        "Julien Beaumer",
+        "Kayden Minear",
+        "Chance Hymas",
+        "Michael Mosiman",
+        "Sacha Coenen",
+        "Henry Miller",
+        "Hamden Hudson",
+        "Cameron McAdoo",
+        "Levi Kitchen",
+        "Ryder DiFrancesco",
     }
 )
 
@@ -148,18 +171,22 @@ def find_stolen_ama_riders() -> list[dict[str, Any]]:
             ).first()
             is not None
         )
+        has_250 = (
+            Rider.query.filter(
+                Rider.name == name, Rider.class_name == AMA_250
+            ).first()
+            is not None
+        )
         # FORCE_450 stars must have a 450cc row (250 twin is not enough for SX tippa)
-        if name in FORCE_450_NAMES:
+        if name in FORCE_250_NAMES:
+            if has_250:
+                continue
+            needs = True
+        elif name in FORCE_450_NAMES:
             if has_450:
                 continue
             needs = True
         else:
-            has_250 = (
-                Rider.query.filter(
-                    Rider.name == name, Rider.class_name == AMA_250
-                ).first()
-                is not None
-            )
             if has_450 or has_250:
                 continue
             needs = True
@@ -169,8 +196,10 @@ def find_stolen_ama_riders() -> list[dict[str, Any]]:
 
         seen_names.add(name.lower())
         on_wsx_roster = name in official_wsx
-        # Target AMA class: forced 450 stars → 450; WSX SX2 fill-ins → 250; else 450.
-        if name in FORCE_450_NAMES:
+        # Target AMA class: explicit 250/450 forces first; WSX SX2 → 250; else 450.
+        if name in FORCE_250_NAMES:
+            target_class = AMA_250
+        elif name in FORCE_450_NAMES:
             target_class = AMA_450
         elif (r.class_name or "") == "wsx_sx2":
             target_class = AMA_250
