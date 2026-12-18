@@ -42,7 +42,6 @@ FORCE_450_NAMES = frozenset(
         "Jo Shimoda",
         "Malcolm Stewart",
         "Cooper Webb",
-        "Eli Tomac",
         "Ken Roczen",
         "Chase Sexton",
         "Jason Anderson",
@@ -292,29 +291,7 @@ def repair_stolen_ama_rider_classes(*, dry_run: bool = True) -> dict[str, Any]:
             actions[-1]["ama_id"] = twin.id
             actions[-1]["picks_remapped"] = moved
 
-    # Ensure Eli Tomac exists for 2027 tippa if completely missing
-    tomac_rows = Rider.query.filter(Rider.name.ilike("Eli Tomac")).all()
-    tomac_450 = next((r for r in tomac_rows if r.class_name == AMA_450), None)
-    if not tomac_450:
-        actions.append(
-            {
-                "action": "create_missing",
-                "name": "Eli Tomac",
-                "target_class": AMA_450,
-                "number": _expected_number("Eli Tomac") or 3,
-            }
-        )
-        if not dry_run:
-            db.session.add(
-                Rider(
-                    name="Eli Tomac",
-                    class_name=AMA_450,
-                    rider_number=int(_expected_number("Eli Tomac") or 3),
-                    bike_brand="Yamaha",
-                    price=250000,
-                    series_participation="all",
-                )
-            )
+    # Eli Tomac retired after 2026 — do not recreate for 2027 tippa/season team.
 
     if not dry_run and actions:
         db.session.commit()

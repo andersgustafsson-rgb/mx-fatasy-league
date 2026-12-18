@@ -21,7 +21,6 @@ SEASON_TEAM_PRICES_2027: dict[str, int] = {
     "Jett Lawrence": 600_000,
     # Near-elite 550
     "Haiden Deegan": 550_000,
-    "Eli Tomac": 550_000,
     "Ken Roczen": 550_000,
     # Euro import / star+ 500
     "Lucas Coenen": 500_000,  # MXGP #6 2026, red plate, → AMA 450 2027
@@ -318,7 +317,7 @@ def unique_priced_rows() -> list[tuple[str, int, str]]:
     """Deduped display rows: (name, price, class_hint)."""
     cls_450 = {
         "Hunter Lawrence", "Jorge Prado", "Cooper Webb", "Jett Lawrence",
-        "Haiden Deegan", "Eli Tomac", "Ken Roczen", "Lucas Coenen",
+        "Haiden Deegan", "Ken Roczen", "Lucas Coenen",
         "Chase Sexton", "Dylan Ferrandis", "Garrett Marchbanks", "Justin Cooper",
         "R.J. Hampshire", "Aaron Plessinger", "Malcolm Stewart", "Jordon Smith",
         "Justin Barcia", "Mikkel Haarup", "Joey Savatgy", "Justin Hill",

@@ -22,7 +22,6 @@ from typing import Any
 # Keys are AMA display names as published. Values are integers 2–99.
 AMA_2027_NATIONAL_NUMBERS: dict[str, int] = {
     "Cooper Webb": 2,
-    "Eli Tomac": 3,
     "Chase Sexton": 4,
     "Cole Davies": 5,  # new career
     "Aaron Plessinger": 7,
