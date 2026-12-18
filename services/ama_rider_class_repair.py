@@ -39,7 +39,7 @@ FORCE_450_NAMES = frozenset(
         "Jett Lawrence",
         "Hunter Lawrence",
         "Aaron Plessinger",
-        "Jo Shimoda",
+        # Jo Shimoda is 250 (East) — never force-450; Paris SX1 list was wrong.
         "Malcolm Stewart",
         "Cooper Webb",
         "Ken Roczen",
