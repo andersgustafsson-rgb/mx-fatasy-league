@@ -1139,7 +1139,7 @@ Hör av dig om du vill att vi avbryter ordern eller om du har frågor.`;
       const reason = cleanStr(extras.delayReason);
       body = `${intro}Vi måste tyvärr meddela att ${prod} är slut i lager just nu.`;
       if (when) {
-        body += ` Vi förväntar oss att den finns tillgänglig igen omkring ${when}.`;
+        body += ` Vi beräknar att den finns tillgänglig igen ${when}.`;
       } else {
         body += ` Leveransdatumet är i nuläget okänt — vi återkommer så snart vi har mer information.`;
       }
@@ -1216,9 +1216,10 @@ Vi återbetalar beloppet manuellt och återkommer när återbetalningen är geno
     case "forsening": {
       const when = formatLocaleDate(extras.newDeliveryDate);
       const reason = cleanStr(extras.delayReason);
-      body = `${intro}Vi måste tyvärr meddela att leveransen av ${prod} blir försenad`;
-      body += when ? ` och beräknas ske omkring ${when}` : ". Leveransdatumet är i nuläget okänt";
-      body += ".";
+      body = `${intro}Vi måste tyvärr meddela att leveransen av ${prod} blir försenad.`;
+      body += when
+        ? ` Vi beräknar att leverans sker ${when}.`
+        : " Leveransdatumet är i nuläget okänt.";
       if (reason) body += ` Orsaken är ${reason}.`;
       if (extras.waitOption) {
         body += `
@@ -1235,11 +1236,10 @@ Vi gör vårt bästa för att leverera så snart som möjligt och återkommer n�
     case "ytterligare_forsening": {
       const when = formatLocaleDate(extras.newDeliveryDate);
       const reason = cleanStr(extras.delayReason);
-      body = `${intro}Vi måste tyvärr meddela att leveransen av ${prod} blir ytterligare försenad`;
+      body = `${intro}Vi måste tyvärr meddela att leveransen av ${prod} blir ytterligare försenad.`;
       body += when
-        ? ` och beräknas nu ske omkring ${when}`
-        : ". Ett nytt leveransdatum är i nuläget okänt";
-      body += ".";
+        ? ` Vi beräknar att leverans sker ${when}.`
+        : " Ett nytt leveransdatum är i nuläget okänt.";
       if (reason) body += ` Orsaken är ${reason}.`;
       body += ` Vi ber om ursäkt för besväret.`;
       if (extras.shipRestOfOrder) {
@@ -1270,7 +1270,7 @@ Vi behåller ordern och återkommer så snart vi har mer information.`;
 
 Produkten skickas från USA, och just nu förekommer störningar i sändningarna därifrån. Det gör att leveranstiden blir längre än vanligt.`;
       body += when
-        ? ` Vi räknar med att kunna skicka varan omkring ${when}.`
+        ? ` Vi beräknar att vi kan skicka varan ${when}.`
         : ` Vi återkommer med mer information så snart vi har ett säkrare datum.`;
       body += `
 
@@ -1505,7 +1505,7 @@ Kontakt os, hvis du ønsker at annullere ordren, eller hvis du har spørgsmål.`
       const reason = cleanStr(extras.delayReason);
       body = `${intro}Vi er desværre nødt til at meddele, at ${prod} er udsolgt lige nu.`;
       if (when) {
-        body += ` Vi forventer, at den er tilgængelig igen omkring ${when}.`;
+        body += ` Vi beregner, at den er tilgængelig igen ${when}.`;
       } else {
         body += ` Leveringsdatoen er i øjeblikket ukendt — vi vender tilbage, så snart vi har mere information.`;
       }
@@ -1581,9 +1581,10 @@ Vi tilbagebetaler beløbet manuelt og vender tilbage, når tilbagebetalingen er 
     case "forsening": {
       const when = formatLocaleDate(extras.newDeliveryDate);
       const reason = cleanStr(extras.delayReason);
-      body = `${intro}Vi er desværre nødt til at meddele, at leveringen af ${prod} bliver forsinket`;
-      body += when ? ` og forventes omkring ${when}` : ". Leveringsdatoen er i øjeblikket ukendt";
-      body += ".";
+      body = `${intro}Vi er desværre nødt til at meddele, at leveringen af ${prod} bliver forsinket.`;
+      body += when
+        ? ` Vi beregner, at levering sker ${when}.`
+        : " Leveringsdatoen er i øjeblikket ukendt.";
       if (reason) body += ` Årsagen er ${reason}.`;
       if (extras.waitOption) {
         body += `
@@ -1600,11 +1601,10 @@ Vi gør vores bedste for at levere så hurtigt som muligt og vender tilbage, nå
     case "ytterligare_forsening": {
       const when = formatLocaleDate(extras.newDeliveryDate);
       const reason = cleanStr(extras.delayReason);
-      body = `${intro}Vi er desværre nødt til at meddele, at leveringen af ${prod} bliver yderligere forsinket`;
+      body = `${intro}Vi er desværre nødt til at meddele, at leveringen af ${prod} bliver yderligere forsinket.`;
       body += when
-        ? ` og forventes nu omkring ${when}`
-        : ". En ny leveringsdato er i øjeblikket ukendt";
-      body += ".";
+        ? ` Vi beregner, at levering sker ${when}.`
+        : " En ny leveringsdato er i øjeblikket ukendt.";
       if (reason) body += ` Årsagen er ${reason}.`;
       body += ` Vi beklager ulejligheden.`;
       if (extras.shipRestOfOrder) {
@@ -1635,7 +1635,7 @@ Vi beholder ordren og vender tilbage, så snart vi har mere information.`;
 
 Produktet sendes fra USA, og der er i øjeblikket forstyrrelser i forsendelserne derfra. Det betyder, at leveringstiden bliver længere end normalt.`;
       body += when
-        ? ` Vi forventer at kunne sende varen omkring ${when}.`
+        ? ` Vi beregner, at vi kan sende varen ${when}.`
         : ` Vi vender tilbage med mere information, så snart vi har en mere sikker dato.`;
       body += `
 
@@ -1870,7 +1870,7 @@ Please let us know if you would like us to cancel the order, or if you have any 
       const reason = cleanStr(extras.delayReason);
       body = `${intro}We regret to inform you that ${prod} is currently out of stock.`;
       if (when) {
-        body += ` We expect it to be available again around ${when}.`;
+        body += ` We calculate that it will be available again on ${when}.`;
       } else {
         body += ` The delivery date is currently unknown — we will update you as soon as we have more information.`;
       }
@@ -1946,9 +1946,10 @@ We will refund the amount manually and get back to you once the refund has been 
     case "forsening": {
       const when = formatLocaleDate(extras.newDeliveryDate);
       const reason = cleanStr(extras.delayReason);
-      body = `${intro}We regret to inform you that the delivery of ${prod} has been delayed`;
-      body += when ? ` and is expected around ${when}` : ". The delivery date is currently unknown";
-      body += ".";
+      body = `${intro}We regret to inform you that the delivery of ${prod} has been delayed.`;
+      body += when
+        ? ` We calculate that delivery will take place on ${when}.`
+        : " The delivery date is currently unknown.";
       if (reason) body += ` The reason is ${reason}.`;
       if (extras.waitOption) {
         body += `
@@ -1965,11 +1966,10 @@ We are doing our best to deliver as soon as possible and will update you when we
     case "ytterligare_forsening": {
       const when = formatLocaleDate(extras.newDeliveryDate);
       const reason = cleanStr(extras.delayReason);
-      body = `${intro}We regret to inform you that the delivery of ${prod} has been delayed further`;
+      body = `${intro}We regret to inform you that the delivery of ${prod} has been delayed further.`;
       body += when
-        ? ` and is now expected around ${when}`
-        : ". A new delivery date is currently unknown";
-      body += ".";
+        ? ` We calculate that delivery will take place on ${when}.`
+        : " A new delivery date is currently unknown.";
       if (reason) body += ` The reason is ${reason}.`;
       body += ` We apologise for the inconvenience.`;
       if (extras.shipRestOfOrder) {
@@ -2000,7 +2000,7 @@ We are keeping the order and will update you as soon as we have more information
 
 This item ships from the USA, and there are currently disruptions to shipments from there. As a result, delivery is taking longer than usual.`;
       body += when
-        ? ` We currently expect to be able to dispatch the item around ${when}.`
+        ? ` We calculate that we can dispatch the item on ${when}.`
         : ` We will update you with more information as soon as we have a more reliable date.`;
       body += `
 
