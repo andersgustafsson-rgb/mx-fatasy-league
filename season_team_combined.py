@@ -1,26 +1,24 @@
 """Season team ↔ highscore (Combined) + promo UX.
 
-Flip after SMX weekend / next AMA season (or set env on Render):
-
   SEASON_TEAM_PROMO_LIVE=1      → glow, profile CTA, race-picks nudge
-  SEASON_TEAM_COMBINED_LIVE=1   → Total highscore = Tippa + Säsongsteam
+  SEASON_TEAM_COMBINED_LIVE=1   → AMA/SMX highscore = Tippa + Säsongsteam
+
+Season-team highscore stays as its own board. Combined applies to the live
+AMA / SMX total (SX + MX + SMX) from the 2027 season. Leagues stay tippa-only.
 
 Local visual preview (not on Render):
   Open any page with ?stw_promo=1   (sticky in session until ?stw_promo=0)
   Open any page with ?stw_combined=1 (same; shows Combined LB breakdown)
-
-Promo can go live before Combined (copy says “extra poäng” / “snart i highscore”).
-Combined should flip when you are ready for the rule change (prefer next season).
 """
 from __future__ import annotations
 
 import os
 
 
-# Hard defaults — flip here for a code deploy, or override with env without editing.
-# Promo ON so users see CTAs / glow / “snart i highscore” before Combined flips.
+# Hard defaults — override with env without editing.
+# Promo ON. Combined ON from AMA/SMX 2027: Total = tippa + season team.
 SEASON_TEAM_PROMO_LIVE = True
-SEASON_TEAM_COMBINED_LIVE = False
+SEASON_TEAM_COMBINED_LIVE = True
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -87,7 +85,10 @@ def season_team_promo_copy(*, combined: bool | None = None) -> dict[str, str | l
                 "Säsongsteam är ditt fasta lag bredvid tippa. "
                 "Teampoängen räknas in i Total-highscoren tillsammans med race picks."
             ),
-            "how": how[:3] + ["Teampoäng + tippa = din Total på topplistan"],
+            "how": how[:3] + [
+                "Teampoäng + tippa = din Total på AMA/SMX-topplistan",
+                "Säsongsteam har också en egen highscore",
+            ],
             "notice": reset_notice,
             "read_more": "Läs mer i manualen",
             "cta": "Bygg laget",

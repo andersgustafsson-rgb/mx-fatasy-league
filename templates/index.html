@@ -4069,7 +4069,7 @@
               </div>
               <div class="home-ui-panel__body">
                 <p class="text-xs text-slate-400 mb-3 text-center sm:text-left">
-                  AMA / SMX är kombinerad tippa + säsongsteam (SX + MX + SMX). MXoN och MXGP har egna listor — oberoende av valt seriekort.
+                  AMA / SMX är kombinerad tippa + säsongsteam (SX + MX + SMX). Säsongsteam har också egen highscore. MXoN och MXGP har egna listor — oberoende av valt seriekort.
                 </p>
                 <div id="leaderboard-fantasy-boards" class="home-standings-grid">
                   <div class="home-standings-card__empty" style="grid-column:1/-1">Laddar topplistor…</div>
@@ -4318,6 +4318,19 @@
                     <p class="text-gray-300 text-center"><span class="mx-heading-icon">{{ mx_icon('chart-up') }}<span>Laddar statistik...</span></span></p>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <div class="mt-2 mb-6 rounded-xl border border-slate-600/50 bg-slate-900/50 p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-300/90 mb-0.5">Säsongsteam</p>
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-100">Säsongshighscore</h2>
+                  <p class="text-sm text-slate-400 mt-1">Bara teampoäng — AMA/SMX-totalen är tippa + lag.</p>
+                </div>
+              </div>
+              <div id="season-team-leaderboard-list" class="space-y-2">
+                <p class="text-sm text-slate-500 text-center py-4">Laddar säsongshighscore…</p>
               </div>
             </div>
 
@@ -5010,6 +5023,8 @@
         sub = isEn ? `Sat ${sat} · Sun ${sun}` : `Lör ${sat} · Sön ${sun}`;
       } else if (row.combined) {
         sub = `Tippa ${Number(row.tippa_points || 0).toLocaleString('sv-SE')} · Team ${Number(row.team_points || 0).toLocaleString('sv-SE')}`;
+      } else if (boardId === 'season-team' && row.team_name) {
+        sub = row.team_name;
       }
       const topClass = rank <= 3 ? String(rank) : 'n';
       const leaderCls = rank === 1 ? ' home-standings-row--leader' : '';
@@ -5258,6 +5273,7 @@
 
     const STANDINGS_HERO = {
       ama: {{ url_for('static', filename='images/2024-jett-1.jpg') | tojson }},
+      'season-team': {{ url_for('static', filename='images/2024-jett-1.jpg') | tojson }},
       mxon: {{ url_for('static', filename='images/mxon/ernee_aerial.jpg') | tojson }},
       mxgp: {{ url_for('static', filename='images/mxgp_hero.jpg') | tojson }},
       mxsm: '',
@@ -5267,6 +5283,8 @@
 
     function _standingsBoardHasResults(board) {
       const rows = Array.isArray(board?.rows) ? board.rows : [];
+      // Season-team highscore stays visible as soon as teams exist, even at 0p.
+      if (board && board.id === 'season-team') return rows.length > 0;
       return rows.some((r) => Number(r.total_points || 0) > 0);
     }
 
@@ -5278,6 +5296,13 @@
           sub: isEn ? 'SX · MX · SMX · team' : 'SX · MX · SMX · team',
           empty: isEn ? 'No AMA points yet.' : 'Inga AMA-poäng ännu.',
           load: () => _fetchLeaderboardRows('/get_season_leaderboard'),
+        },
+        {
+          id: 'season-team',
+          title: isEn ? 'Season team' : 'Säsongsteam',
+          sub: isEn ? 'Team points only' : 'Bara teampoäng',
+          empty: isEn ? 'No season teams yet.' : 'Inga säsongsteam ännu.',
+          load: () => _fetchLeaderboardRows('/get_season_team_leaderboard'),
         },
         {
           id: 'mxon',
@@ -5408,8 +5433,25 @@
     window.loadFantasyStandingsBoards = loadFantasyStandingsBoards;
 
     async function fetchSeasonTeamLeaderboard() {
-      // Season-team points are included in AMA / SMX combined highscore — no separate LB.
-      return;
+      const listEl = document.getElementById('season-team-leaderboard-list');
+      if (!listEl) return;
+      const isEn = typeof MxI18n !== 'undefined' && MxI18n.getLang() === 'en';
+      try {
+        const rows = await _fetchLeaderboardRows('/get_season_team_leaderboard');
+        if (!rows.length) {
+          listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">${
+            isEn ? 'No season teams yet.' : 'Inga säsongsteam ännu.'
+          }</p>`;
+          return;
+        }
+        listEl.innerHTML = rows
+          .map((row, i) => _standingsRowHtml(row, Number(row.rank) || i + 1, 'season-team'))
+          .join('');
+      } catch (e) {
+        listEl.innerHTML = `<p class="text-sm text-red-400 text-center py-4">${
+          isEn ? 'Could not load season-team highscore.' : 'Kunde inte ladda säsongshighscore.'
+        }</p>`;
+      }
     }
 
     async function fetchSeasonTeamStats() {
@@ -7787,6 +7829,7 @@
           loadMyLeagues();
         } else if (targetTab === 'season-team') {
           fetchSeasonTeamStats();
+          fetchSeasonTeamLeaderboard();
           bindSeasonTeamsBrowseSearch();
           fetchSeasonTeamsBrowse();
         }

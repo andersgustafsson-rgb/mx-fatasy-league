@@ -20,8 +20,9 @@ set RENDER=
 REM Prod-liknande pick-las lokalt. Satt =1 tillfalligt for att testa alla omgangar:
 set PICKS_UNLOCK_ALL_LOCAL=0
 set FLASK_USE_RELOADER=0
-REM Visuell preview av sasongsteam-promo (glow/CTA). Combined: SEASON_TEAM_COMBINED_LIVE=1
+REM Combined ar pa som default (AMA/SMX 2027 = tippa + sasongsteam).
 set SEASON_TEAM_PROMO_LIVE=1
+set SEASON_TEAM_COMBINED_LIVE=1
 
 set PY=py -3
 if exist ".venv\Scripts\python.exe" set PY=.venv\Scripts\python.exe

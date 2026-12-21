@@ -35,7 +35,6 @@ Säg *”lägg till i idélistan: …”* + vilken sektion (t.ex. MXSM, plattfor
 | **2027-kalender** | Seedas vid boot (`ensure_ama_2027_calendar`). |
 | **Picks-lock** | SX **100 dagar** före series start (`picks_lock.py`). |
 | **Säsongsteam promo** | På (`SEASON_TEAM_PROMO_LIVE`). |
-| **Säsongsteam Combined** | **Av** — flip `SEASON_TEAM_COMBINED_LIVE` när total highscore = tippa + lag. |
 | **SMX overlay nästa säsong** | `official_smx_2026.py` — mindre manuell lista om SX+MX-import räcker. |
 
 ---
