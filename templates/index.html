@@ -4069,7 +4069,7 @@
               </div>
               <div class="home-ui-panel__body">
                 <p class="text-xs text-slate-400 mb-3 text-center sm:text-left">
-                  AMA / SMX är kombinerad tippa + säsongsteam (SX + MX + SMX). Säsongsteam har också egen highscore. MXoN och MXGP har egna listor — oberoende av valt seriekort.
+                  AMA / SMX är kombinerad tippa + säsongsteam (SX + MX + SMX). Säsongsteam har också egen highscore. MXGP och MXSM har egna listor — oberoende av valt seriekort. Avslutade serier (MXoN, Paris SX m.fl.) finns i <a href="{{ url_for('finished_series_page') }}" class="underline hover:text-slate-200">Fantasy-arkivet</a>.
                 </p>
                 <div id="leaderboard-fantasy-boards" class="home-standings-grid">
                   <div class="home-standings-card__empty" style="grid-column:1/-1">Laddar topplistor…</div>
@@ -4321,7 +4321,7 @@
               </div>
             </div>
 
-            <div class="mt-2 mb-6 rounded-xl border border-slate-600/50 bg-slate-900/50 p-4 sm:p-5">
+            <div id="season-team-leaderboard-panel" class="hidden mt-2 mb-6 rounded-xl border border-slate-600/50 bg-slate-900/50 p-4 sm:p-5">
               <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-300/90 mb-0.5">Säsongsteam</p>
@@ -5283,8 +5283,6 @@
 
     function _standingsBoardHasResults(board) {
       const rows = Array.isArray(board?.rows) ? board.rows : [];
-      // Season-team highscore stays visible as soon as teams exist, even at 0p.
-      if (board && board.id === 'season-team') return rows.length > 0;
       return rows.some((r) => Number(r.total_points || 0) > 0);
     }
 
@@ -5305,13 +5303,6 @@
           load: () => _fetchLeaderboardRows('/get_season_team_leaderboard'),
         },
         {
-          id: 'mxon',
-          title: 'MXoN Fantasy',
-          sub: '2026',
-          empty: isEn ? 'No MXoN points yet.' : 'Inga MXoN-poäng ännu.',
-          load: () => _fetchLeaderboardRows('/get_mxon_leaderboard?year=2026', { wrapKey: 'leaderboard' }),
-        },
-        {
           id: 'mxgp',
           title: 'MXGP Fantasy',
           sub: '2027',
@@ -5321,28 +5312,9 @@
         {
           id: 'mxsm',
           title: 'MXSM Fantasy',
-          sub: '2026',
+          sub: '2027',
           empty: isEn ? 'No MXSM points yet.' : 'Inga MXSM-poäng ännu.',
-          load: () => _fetchLeaderboardRows('/get_mxsm_leaderboard?year=2026', { wrapKey: 'leaderboard' }),
-        },
-        {
-          id: 'paris',
-          title: 'Paris SX Fantasy',
-          sub: '2026',
-          empty: isEn ? 'No Paris points yet.' : 'Inga Paris-poäng ännu.',
-          load: async () => {
-            const res = await fetch('/get_paris_leaderboard?year=2026');
-            if (res.status === 404) return { rows: [], sub: '2026' };
-            if (!res.ok) throw new Error(String(res.status));
-            const payload = await res.json();
-            const label = isEn
-              ? (payload.label_en || '2026')
-              : (payload.label_sv || '2026');
-            return {
-              rows: Array.isArray(payload.leaderboard) ? payload.leaderboard : [],
-              sub: label,
-            };
-          },
+          load: () => _fetchLeaderboardRows('/get_mxsm_leaderboard?year=2027', { wrapKey: 'leaderboard' }),
         },
       ];
     }
@@ -5435,13 +5407,14 @@
     async function fetchSeasonTeamLeaderboard() {
       const listEl = document.getElementById('season-team-leaderboard-list');
       if (!listEl) return;
+      const panel = document.getElementById('season-team-leaderboard-panel');
       const isEn = typeof MxI18n !== 'undefined' && MxI18n.getLang() === 'en';
       try {
         const rows = await _fetchLeaderboardRows('/get_season_team_leaderboard');
-        if (!rows.length) {
-          listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-4">${
-            isEn ? 'No season teams yet.' : 'Inga säsongsteam ännu.'
-          }</p>`;
+        const hasPoints = rows.some((r) => Number(r.total_points || 0) > 0);
+        if (panel) panel.classList.toggle('hidden', !hasPoints);
+        if (!hasPoints) {
+          listEl.innerHTML = '';
           return;
         }
         listEl.innerHTML = rows

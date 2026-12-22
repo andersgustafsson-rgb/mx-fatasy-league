@@ -4326,6 +4326,13 @@ def _user_ama_competition_scores(user_id: int) -> list:
         .filter(db.extract("year", Competition.event_date) == season_year)
         .all()
     )
+    # Season-team transfer penalties have no competition; the inner join above drops them.
+    all_scores += (
+        CompetitionScore.query.filter(
+            CompetitionScore.user_id == int(user_id),
+            CompetitionScore.competition_id.is_(None),
+        ).all()
+    )
     scores_by_comp: dict[int | None, CompetitionScore] = {}
     for score in all_scores:
         comp_id = score.competition_id
