@@ -9,6 +9,7 @@ import math
 import time
 from collections import OrderedDict, defaultdict
 from datetime import date, datetime, timedelta
+from types import SimpleNamespace
 from flask import (
     Flask,
     render_template,
@@ -33,7 +34,7 @@ from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
-from models import db, User, GlobalSimulation, Series, Competition, Rider, SeasonTeam, SeasonTeamRider, SeasonTeamArchive, LeagueSeasonArchive, League, LeagueMembership, LeagueRequest, LeagueChallenge, UserLeagueChallengeBadge, InboxNotification, BulletinPost, BulletinReaction, RacePick, PicksSnapshot, CompetitionScore, LeaderboardHistory, CompetitionRiderStatus, CompetitionResult, HoleshotPick, HoleshotResult, WildcardPick, QualifyingPick, QualifyingResult, CompetitionImage, CrossDinoHighScore, FinishedSeriesStats, AdminAnnouncement, UserRaceRecapDismissal, MxonNation, MxonNationPick, MxonNationResult, MxonClassPick, MxonClassResult, MxonCompetitionOut, BarnivaSchemaWorkspace, BarnivaSchemaWorkspaceVersion, FormLabProduct, FormLabUserData, rider_query_for_list_ui
+from models import db, User, GlobalSimulation, Series, Competition, Rider, SeasonTeam, SeasonTeamRider, SeasonTeamRosterEntry, SeasonTeamArchive, LeagueSeasonArchive, League, LeagueMembership, LeagueRequest, LeagueChallenge, UserLeagueChallengeBadge, InboxNotification, BulletinPost, BulletinReaction, RacePick, PicksSnapshot, CompetitionScore, LeaderboardHistory, CompetitionRiderStatus, CompetitionResult, HoleshotPick, HoleshotResult, WildcardPick, QualifyingPick, QualifyingResult, CompetitionImage, CrossDinoHighScore, FinishedSeriesStats, AdminAnnouncement, UserRaceRecapDismissal, MxonNation, MxonNationPick, MxonNationResult, MxonClassPick, MxonClassResult, MxonCompetitionOut, BarnivaSchemaWorkspace, BarnivaSchemaWorkspaceVersion, FormLabProduct, FormLabUserData, rider_query_for_list_ui
 from services.scoring import (
     calculate_race_pick_points,
     calculate_rider_points_for_position,
@@ -5687,52 +5688,110 @@ def season_team_counts_competition(team, competition) -> bool:
     return event_d >= created_d
 
 
+def sync_season_team_roster_log(team, *, now: datetime | None = None) -> None:
+    """Bring season_team_roster_entries in line with the current SeasonTeamRider rows.
+
+    First sync for a team backfills its roster from team.created_at; later changes
+    open/close entries at `now`.
+    """
+    now = now or datetime.utcnow()
+    current = {
+        int(tr.rider_id)
+        for tr in SeasonTeamRider.query.filter_by(season_team_id=team.id).all()
+        if tr.rider_id
+    }
+    entries = SeasonTeamRosterEntry.query.filter_by(season_team_id=team.id).all()
+    open_by_rider = {int(e.rider_id): e for e in entries if e.removed_at is None}
+    for rider_id, entry in open_by_rider.items():
+        if rider_id not in current:
+            entry.removed_at = now
+    since = now if entries else (team.created_at or datetime(2000, 1, 1))
+    for rider_id in current - set(open_by_rider):
+        db.session.add(
+            SeasonTeamRosterEntry(season_team_id=team.id, rider_id=rider_id, added_at=since)
+        )
+    db.session.flush()
+
+
+def _season_team_lock_moment(competition) -> datetime | None:
+    """UTC moment the roster freezes for a race (tippa deadline)."""
+    if competition is None or not getattr(competition, "event_date", None):
+        return None
+    try:
+        deadline = _competition_race_schedule(competition).get("deadline_utc")
+        if deadline:
+            return deadline
+    except Exception:
+        pass
+    event_d = competition.event_date
+    if hasattr(event_d, "date"):
+        event_d = event_d.date()
+    return datetime.combine(event_d, datetime.min.time())
+
+
+def season_team_roster_at(team, competition, entries=None) -> list[int]:
+    """Rider ids that sat in the team when `competition` locked."""
+    if entries is None:
+        entries = SeasonTeamRosterEntry.query.filter_by(season_team_id=team.id).all()
+    moment = _season_team_lock_moment(competition)
+    if moment is None:
+        return sorted({int(e.rider_id) for e in entries if e.removed_at is None})
+    return sorted(
+        {
+            int(e.rider_id)
+            for e in entries
+            if e.added_at <= moment and (e.removed_at is None or e.removed_at > moment)
+        }
+    )
+
+
+def _season_team_smx_bonus(roster_ids, positions_by_rider: dict[int, int]) -> int:
+    """+50 per class when every team rider of that class finished top 6 (SMX)."""
+    bonus = 0
+    by_class: dict[str, set[int]] = {}
+    for rider_id in roster_ids:
+        rider = db.session.get(Rider, rider_id)
+        if rider and rider.class_name in ("450cc", "250cc"):
+            by_class.setdefault(rider.class_name, set()).add(rider_id)
+    for team_set in by_class.values():
+        if team_set and all(
+            (positions_by_rider.get(rid) or 99) <= 6 for rid in team_set
+        ):
+            bonus += 50
+    return bonus
+
+
 def recalculate_season_team_total_points(team) -> int:
-    """Sum rider result points (+ SMX top-6 class bonus) only for eligible races."""
+    """Sum rider result points (+ SMX top-6 class bonus) for riders on the roster at lock."""
     _ensure_season_team_created_at_column()
-    team_riders = SeasonTeamRider.query.filter_by(season_team_id=team.id).all()
-    rider_ids = [tr.rider_id for tr in team_riders]
-    if not rider_ids:
+    sync_season_team_roster_log(team)
+    entries = SeasonTeamRosterEntry.query.filter_by(season_team_id=team.id).all()
+    ever_ids = {int(e.rider_id) for e in entries}
+    if not ever_ids:
         team.total_points = 0
         return 0
 
-    riders_by_class: dict[str, list[int]] = {}
-    for tr in team_riders:
-        rider = Rider.query.get(tr.rider_id)
-        if rider:
-            riders_by_class.setdefault(rider.class_name, []).append(rider.id)
+    results_by_comp: dict[int | None, list] = {}
+    for result in CompetitionResult.query.filter(
+        CompetitionResult.rider_id.in_(ever_ids)
+    ).all():
+        results_by_comp.setdefault(result.competition_id, []).append(result)
 
     total_season_points = 0
     bonus_points = 0
-    competition_bonuses: dict[int, dict[str, list[int]]] = {}
-
-    for rider_id in rider_ids:
-        for result in CompetitionResult.query.filter_by(rider_id=rider_id).all():
-            comp = Competition.query.get(result.competition_id)
-            if not season_team_counts_competition(team, comp):
-                continue
-            total_season_points += calculate_rider_points_for_position(result.position)
-            if result.position and result.position <= 6:
-                rider = Rider.query.get(rider_id)
-                if rider and (not comp or comp.series in ("SMX", None)):
-                    competition_bonuses.setdefault(
-                        result.competition_id, {"450cc": [], "250cc": []}
-                    )
-                    competition_bonuses[result.competition_id][rider.class_name].append(
-                        rider_id
-                    )
-
-    for comp_id_key, classes in competition_bonuses.items():
-        comp = Competition.query.get(comp_id_key)
-        if comp and comp.series not in ("SMX", None):
+    for comp_id, results in results_by_comp.items():
+        comp = db.session.get(Competition, comp_id) if comp_id else None
+        if not season_team_counts_competition(team, comp):
             continue
-        for class_name in ("450cc", "250cc"):
-            if class_name not in riders_by_class:
-                continue
-            team_set = set(riders_by_class[class_name])
-            top6_set = set(classes.get(class_name) or [])
-            if team_set and team_set.issubset(top6_set):
-                bonus_points += 50
+        roster = set(season_team_roster_at(team, comp, entries))
+        positions = {
+            int(r.rider_id): r.position for r in results if int(r.rider_id) in roster
+        }
+        total_season_points += sum(
+            calculate_rider_points_for_position(pos) for pos in positions.values()
+        )
+        if not comp or comp.series in ("SMX", None):
+            bonus_points += _season_team_smx_bonus(roster, positions)
 
     team.total_points = total_season_points + bonus_points
     return team.total_points
@@ -5745,8 +5804,8 @@ def build_season_team_competition_points(user_id: int) -> tuple[dict | None, str
     if not team:
         return None, "no_team"
 
-    team_riders = SeasonTeamRider.query.filter_by(season_team_id=team.id).all()
-    rider_ids = [tr.rider_id for tr in team_riders]
+    sync_season_team_roster_log(team)
+    roster_entries = SeasonTeamRosterEntry.query.filter_by(season_team_id=team.id).all()
     season_year = _season_team_target_year()
     # AMA only (SX/MX/SMX) for the active season-team year — never WSX / MXON / MXGP.
     competitions = (
@@ -5772,14 +5831,16 @@ def build_season_team_competition_points(user_id: int) -> tuple[dict | None, str
         bonus_points = 0
 
         if counts:
-            for rider_id in rider_ids:
+            positions = {}
+            for rider_id in season_team_roster_at(team, comp, roster_entries):
                 result = CompetitionResult.query.filter_by(
                     rider_id=rider_id, competition_id=comp.id
                 ).first()
                 if result:
-                    rider = Rider.query.get(rider_id)
+                    rider = db.session.get(Rider, rider_id)
                     points = calculate_rider_points_for_position(result.position)
                     comp_points += points
+                    positions[rider_id] = result.position
                     rider_breakdown.append(
                         _season_team_breakdown_row(
                             rider, rider_id, position=result.position, points=points
@@ -5787,30 +5848,9 @@ def build_season_team_competition_points(user_id: int) -> tuple[dict | None, str
                     )
 
             if comp.series == "SMX" or comp.series is None:
-                riders_by_class = {}
-                for tr in team_riders:
-                    rider = Rider.query.get(tr.rider_id)
-                    if rider:
-                        riders_by_class.setdefault(rider.class_name, []).append(rider.id)
-
-                competition_bonuses = {"450cc": [], "250cc": []}
-                for rider_id in rider_ids:
-                    result = CompetitionResult.query.filter_by(
-                        rider_id=rider_id, competition_id=comp.id
-                    ).first()
-                    if result:
-                        rider = Rider.query.get(rider_id)
-                        if rider and result.position and result.position <= 6:
-                            competition_bonuses[rider.class_name].append(rider_id)
-
-                for class_name in ("450cc", "250cc"):
-                    if class_name in riders_by_class:
-                        team_riders_in_class = set(riders_by_class[class_name])
-                        top6_riders_in_class = set(competition_bonuses[class_name])
-                        if team_riders_in_class and team_riders_in_class.issubset(
-                            top6_riders_in_class
-                        ):
-                            bonus_points += 50
+                bonus_points = _season_team_smx_bonus(
+                    season_team_roster_at(team, comp, roster_entries), positions
+                )
 
         has_results = (
             CompetitionResult.query.filter_by(competition_id=comp.id).first() is not None
@@ -6003,10 +6043,10 @@ def get_season_team_competition_details(competition_id: int):
             "message": "Tävlingen var före ditt säsongsteam skapades — ger inga poäng.",
         })
     
-    # Get all team riders
-    team_riders = SeasonTeamRider.query.filter_by(season_team_id=team.id).all()
-    rider_ids = [tr.rider_id for tr in team_riders]
-    
+    sync_season_team_roster_log(team)
+    rider_ids = season_team_roster_at(team, comp)
+    team_riders = [SimpleNamespace(rider_id=rid) for rid in rider_ids]
+
     breakdown = []
     total_points = 0
     
@@ -8664,6 +8704,7 @@ def save_season_team():
             is_team_change = True
             team.team_name = team_name
             
+            sync_season_team_roster_log(team)
             # Get current team riders
             current_riders = SeasonTeamRider.query.filter_by(season_team_id=team.id).all()
             current_rider_ids = set(tr.rider_id for tr in current_riders)
@@ -16808,6 +16849,7 @@ def clear_season_teams():
         
         # Clear season team riders first (foreign key constraint)
         deleted_season_team_riders = SeasonTeamRider.query.delete()
+        SeasonTeamRosterEntry.query.delete()
         
         # Clear season teams
         deleted_season_teams = SeasonTeam.query.delete()
@@ -16892,6 +16934,7 @@ def archive_and_reset_season_teams():
         db.session.flush()
 
         deleted_riders = SeasonTeamRider.query.delete()
+        SeasonTeamRosterEntry.query.delete()
         deleted_teams = SeasonTeam.query.delete()
         db.session.commit()
 
@@ -17194,6 +17237,7 @@ def archive_ama_season_and_reset():
             db.session.add(archive)
             db.session.flush()
             deleted_riders = SeasonTeamRider.query.delete()
+            SeasonTeamRosterEntry.query.delete()
             deleted_teams = SeasonTeam.query.delete()
             team_result = {
                 "archive_id": archive.id,
@@ -18742,6 +18786,7 @@ def force_recreate_data():
             db.session.query(WildcardPick).delete()
             db.session.query(RacePick).delete()
             db.session.query(SeasonTeamRider).delete()
+            db.session.query(SeasonTeamRosterEntry).delete()
             db.session.query(SeasonTeam).delete()
             db.session.query(Rider).delete()
             db.session.query(Competition).delete()
@@ -19961,6 +20006,9 @@ def delete_user(user_id):
             SeasonTeamRider.query.filter_by(season_team_id=team.id).delete(
                 synchronize_session=False
             )
+            SeasonTeamRosterEntry.query.filter_by(season_team_id=team.id).delete(
+                synchronize_session=False
+            )
             db.session.delete(team)
 
         # 12. Delete high scores - CrossDinoHighScore uses player_name, not user_id
@@ -19998,6 +20046,9 @@ def admin_reset_season_team(user_id: int):
         deleted_team = 0
         if team:
             deleted_riders = SeasonTeamRider.query.filter_by(season_team_id=team.id).delete(
+                synchronize_session=False
+            )
+            SeasonTeamRosterEntry.query.filter_by(season_team_id=team.id).delete(
                 synchronize_session=False
             )
             db.session.delete(team)
@@ -21317,6 +21368,7 @@ def clear_all_data():
         
         # Clear season team riders and reset team points
         deleted_season_team_riders = SeasonTeamRider.query.delete()
+        SeasonTeamRosterEntry.query.delete()
         season_teams = SeasonTeam.query.all()
         for team in season_teams:
             team.total_points = 0

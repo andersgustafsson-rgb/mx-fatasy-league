@@ -37,6 +37,7 @@ SYNC_TABLES = [
     "competitions",
     "season_teams",
     "season_team_riders",
+    "season_team_roster_entries",
     "season_team_class_promotions",
     "season_team_archives",
     "leagues",

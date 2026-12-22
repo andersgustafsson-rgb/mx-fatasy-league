@@ -482,6 +482,11 @@ def _remap_wsx_rider_refs(old_id: int, new_id: int) -> int:
             else:
                 row.rider_id = new_id
                 moved += 1
+        from models import SeasonTeamRosterEntry
+
+        SeasonTeamRosterEntry.query.filter_by(rider_id=old_id).update(
+            {"rider_id": new_id}, synchronize_session=False
+        )
     except Exception:
         pass
 

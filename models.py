@@ -268,6 +268,24 @@ class SeasonTeamRider(db.Model):
     rider_id = db.Column(db.Integer, db.ForeignKey("riders.id"))
 
 
+class SeasonTeamRosterEntry(db.Model):
+    """When a rider sat in a season team — results only count while on the roster.
+
+    rider_id has no FK on purpose: rider rows get merged/deleted, history must survive.
+    """
+    __tablename__ = "season_team_roster_entries"
+    id = db.Column(db.Integer, primary_key=True)
+    season_team_id = db.Column(
+        db.Integer,
+        db.ForeignKey("season_teams.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    rider_id = db.Column(db.Integer, nullable=False, index=True)
+    added_at = db.Column(db.DateTime, nullable=False)
+    removed_at = db.Column(db.DateTime, nullable=True)
+
+
 class SeasonTeamClassPromotion(db.Model):
     """Gratis säsongsteam-byte när förare går 250 → 450 (MX)."""
     __tablename__ = "season_team_class_promotions"
