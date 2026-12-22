@@ -851,7 +851,10 @@ def sitemap_xml():
 		seen.add(path)
 		parts.append("  <url>")
 		parts.append(f"    <loc>{base}{path}</loc>")
-		parts.append(f"    <lastmod>{today}</lastmod>")
+		# Only pages that actually change often should claim today's lastmod.
+		# A daily lastmod on every URL invites recrawl of the whole sitemap.
+		if path == "/" or path.startswith("/finished_series"):
+			parts.append(f"    <lastmod>{today}</lastmod>")
 		parts.append(f"    <changefreq>{freq}</changefreq>")
 		parts.append(f"    <priority>{prio}</priority>")
 		parts.append("  </url>")

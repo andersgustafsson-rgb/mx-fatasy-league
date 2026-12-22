@@ -683,10 +683,31 @@ class DailySiteStats(db.Model):
     unique_visitors = db.Column(db.Integer, nullable=False, default=0)
 
 class DailyVisitorSighting(db.Model):
-    # One row per unique visitor key per day (dedupe cookie races).
+    # One row per unique visitor key per day (cookie id, fallback fingerprint).
     __tablename__ = "daily_visitor_sightings"
     day = db.Column(db.Date, primary_key=True)
     visitor_key = db.Column(db.String(64), primary_key=True)
+
+
+class DailyVisitorBinding(db.Model):
+    """Maps a cookieless fingerprint to the visitor cookie issued that day."""
+    __tablename__ = "daily_visitor_bindings"
+    day = db.Column(db.Date, primary_key=True)
+    fingerprint = db.Column(db.String(40), primary_key=True)
+    visitor_id = db.Column(db.String(36), nullable=False)
+
+
+class SiteVisitEvent(db.Model):
+    """Per-hit log so admin can explain a traffic spike (path + UA, no raw IP)."""
+    __tablename__ = "site_visit_events"
+    id = db.Column(db.Integer, primary_key=True)
+    day = db.Column(db.Date, nullable=False, index=True)
+    seen_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    path = db.Column(db.String(200), nullable=False)
+    user_agent = db.Column(db.String(240), nullable=False, default="")
+    visitor_key = db.Column(db.String(64), nullable=False, default="")
+    ip_hash = db.Column(db.String(16), nullable=False, default="")
+    had_cookie = db.Column(db.Boolean, nullable=False, default=False)
 
 
 # --- Motocross of Nations (MXoN) fantasy ---

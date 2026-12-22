@@ -1102,7 +1102,7 @@
                 <div class="ap-dash-cat__head">
                     <div class="ap-dash-cat__eyebrow">Trafik</div>
                     <div class="ap-dash-cat__title">Besökare &amp; trafik</div>
-                    <p class="ap-dash-cat__sub" id="ap-traffic-note">Unika räknas per kalenderdag (Stockholm). Endast publika spelsidor — inte admin eller API.</p>
+                    <p class="ap-dash-cat__sub" id="ap-traffic-note">Unika = samma besökscookie under dagen. Crawlers filtreras. Endast publika spelsidor.</p>
                 </div>
                 <div class="ap-dash-cat__hero">
                     <div class="ap-dash-cat__stat">
@@ -1148,8 +1148,52 @@
                     <div class="ap-dash-cat__card">
                         <div class="lbl">Återkommande besök 7d</div>
                         <div class="val" id="ins-return-visitors">–</div>
-                        <div class="meta" id="ins-return-visitors-meta">fingerprint på 2+ dagar</div>
+                        <div class="meta" id="ins-return-visitors-meta">samma besökare på 2+ dagar</div>
                     </div>
+                </div>
+                <h3 class="ap-dash-cat__h3">Dagens besökslogg</h3>
+                <p class="ap-dash-note" id="visit-log-note">Sökväg och webbläsare för räknade träffar. Tom tills den nya räknaren fått trafik.</p>
+                <div class="ap-dash-cat__grid" id="visit-log-kpis">
+                    <div class="ap-dash-cat__card">
+                        <div class="lbl">Loggade träffar</div>
+                        <div class="val" id="visit-log-hits">–</div>
+                        <div class="meta" id="visit-log-hits-meta">från nya loggen</div>
+                    </div>
+                    <div class="ap-dash-cat__card">
+                        <div class="lbl">Med cookie</div>
+                        <div class="val" id="visit-log-cookie">–</div>
+                        <div class="meta">återkommande webbläsare</div>
+                    </div>
+                    <div class="ap-dash-cat__card">
+                        <div class="lbl">Utan cookie</div>
+                        <div class="val" id="visit-log-nocookie">–</div>
+                        <div class="meta">första träff eller ignorerad cookie</div>
+                    </div>
+                </div>
+                <div class="ap-dash-cat__grid" style="margin-top:0.75rem;">
+                    <div>
+                        <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste sidor</div>
+                        <ul class="ap-suspect-list" id="visit-log-paths"></ul>
+                    </div>
+                    <div>
+                        <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste webbläsare</div>
+                        <ul class="ap-suspect-list" id="visit-log-agents"></ul>
+                    </div>
+                </div>
+                <div style="margin-top:0.75rem;overflow:auto;">
+                    <table class="w-full text-xs text-left" id="visit-log-recent">
+                        <thead>
+                            <tr>
+                                <th>Tid</th>
+                                <th>Sida</th>
+                                <th>Cookie</th>
+                                <th>Webbläsare</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visit-log-recent-body">
+                            <tr><td colspan="4">Ingen logg ännu</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -3559,7 +3603,7 @@
                 const trafficNote = document.getElementById('ap-traffic-note');
                 if (trafficNote) {
                     trafficNote.textContent = v.week_uv_note
-                        || 'Unika räknas per kalenderdag (Stockholm). Endast publika spelsidor — inte admin eller API.';
+                        || 'Unika = samma besökscookie under dagen. Crawlers filtreras. Endast publika spelsidor.';
                 }
 
                 set('kpi-leagues', String(data.leagues ?? 0));
@@ -3637,7 +3681,7 @@
                         'ins-return-visitors-meta',
                         vis.unique_keys_7d
                             ? `${fmtPct(vis.returning_7d_pct)} av ${vis.unique_keys_7d} nycklar (7d)`
-                            : 'fingerprint på 2+ dagar'
+                            : 'samma besökare på 2+ dagar'
                     );
                     const tip = ins.tippers || {};
                     set('ins-signup-pick', fmtPct(tip.signup_picked_30d_pct));
@@ -5621,6 +5665,11 @@
                 console.error('visit stats', error);
             }
             try {
+                await loadVisitLog();
+            } catch (error) {
+                console.error('visit log', error);
+            }
+            try {
                 const stRes = await fetch('/admin/season_teams/archives');
                 const stData = await stRes.json();
                 const stEl = document.getElementById('season-team-live-count');
@@ -5647,8 +5696,56 @@
                     return;
                 }
                 await loadVisitStats();
+                await loadVisitLog();
             } catch (error) {
                 alert('Fel: ' + error.message);
+            }
+        }
+
+        function escapeVisitText(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function loadVisitLog() {
+            try {
+                const response = await fetch('/admin/api/visit_log?limit=40');
+                const data = await response.json();
+                if (!response.ok || !data.ok) return;
+                const note = document.getElementById('visit-log-note');
+                if (note) note.textContent = data.note || '';
+                const hitsEl = document.getElementById('visit-log-hits');
+                if (hitsEl) hitsEl.textContent = String(data.logged_hits ?? 0);
+                const cookieEl = document.getElementById('visit-log-cookie');
+                if (cookieEl) cookieEl.textContent = String(data.cookie_hits ?? 0);
+                const noCookieEl = document.getElementById('visit-log-nocookie');
+                if (noCookieEl) noCookieEl.textContent = String(data.cookieless_hits ?? 0);
+                const pathEl = document.getElementById('visit-log-paths');
+                if (pathEl) {
+                    const rows = data.top_paths || [];
+                    pathEl.innerHTML = rows.length
+                        ? rows.map((r) => `<li>${escapeVisitText(r.path)} · ${r.hits} träffar · ${r.uniques} unika</li>`).join('')
+                        : '<li>Inga loggade sidor ännu</li>';
+                }
+                const agentEl = document.getElementById('visit-log-agents');
+                if (agentEl) {
+                    const rows = data.top_agents || [];
+                    agentEl.innerHTML = rows.length
+                        ? rows.map((r) => `<li>${r.hits} träffar · ${r.uniques} unika<br><span style="opacity:.75">${escapeVisitText(r.user_agent)}</span></li>`).join('')
+                        : '<li>Inga loggade webbläsare ännu</li>';
+                }
+                const body = document.getElementById('visit-log-recent-body');
+                if (body) {
+                    const rows = data.recent || [];
+                    body.innerHTML = rows.length
+                        ? rows.map((r) => `<tr><td>${escapeVisitText(r.time)}</td><td>${escapeVisitText(r.path)}</td><td>${r.had_cookie ? 'ja' : 'nej'}</td><td>${escapeVisitText(r.user_agent)}</td></tr>`).join('')
+                        : '<tr><td colspan="4">Ingen logg ännu</td></tr>';
+                }
+            } catch (error) {
+                console.error('visit log', error);
             }
         }
         

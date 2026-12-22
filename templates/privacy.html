@@ -15,7 +15,7 @@
 <ul>
   <li><strong>Konto:</strong> användarnamn, e-postadress och lösenord (lagras hashat — vi kan inte läsa ditt lösenord i klartext).</li>
   <li><strong>Speldata:</strong> dina picks, poäng, ligamedlemskap, profilinställningar och liknande uppgifter som behövs för spelet.</li>
-  <li><strong>Teknik:</strong> sessionscookies för inloggning, samt grundläggande loggar (t.ex. fel och säkerhet).</li>
+  <li><strong>Teknik:</strong> sessionscookies för inloggning, en förstapartscookie för anonym besöksräkning, samt grundläggande loggar (sökväg och webbläsartyp, utan rå IP-adress).</li>
   <li><strong>Valfritt:</strong> profilbild, push-prenumerationer eller liknande om du själv aktiverar det.</li>
 </ul>
 
@@ -51,6 +51,7 @@
 <h2>7. Cookies</h2>
 <p>
   Vi använder nödvändiga cookies/sessioner för att hålla dig inloggad och få sajten att fungera.
+  En förstapartscookie (`mx_vid`) används för att räkna unika besökare per dag.
   Vi använder inte reklamcookies från tredje part i spelets kärna.
 </p>
 

@@ -1629,7 +1629,7 @@ def admin_dashboard_stats():
 				"peak_uv": int(peak.get("unique_visitors") or 0),
 				"peak_day": peak.get("day"),
 				"series": visit_series,
-				"week_uv_note": "Summan av dagliga unika — samma person kan räknas flera dagar",
+				"week_uv_note": "Unika = samma besökscookie under dagen. Summan över 7 dagar kan räkna samma person flera gånger.",
 			},
 			"insights": insights,
 			"picks": picks,
@@ -1653,6 +1653,20 @@ def admin_visit_stats():
 
 		days = request.args.get("days", 14, type=int)
 		return jsonify({"ok": True, **get_visit_summary(days=days)})
+	except Exception as e:
+		return jsonify({"ok": False, "error": str(e)}), 500
+
+
+@bp.get("/admin/api/visit_log")
+@login_required
+def admin_visit_log():
+	if not is_admin_user():
+		return jsonify({"error": "unauthorized"}), 401
+	try:
+		from visit_stats import get_visit_log
+
+		limit = request.args.get("limit", 40, type=int)
+		return jsonify({"ok": True, **get_visit_log(limit=limit)})
 	except Exception as e:
 		return jsonify({"ok": False, "error": str(e)}), 500
 

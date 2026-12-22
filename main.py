@@ -19562,7 +19562,16 @@ def create_hampus_admin():
     """Removed — obsolete one-shot (admin cleanup 2026)."""
     abort(404)
 
-def _render_legal_page(template: str, *, active: str, title: str, eyebrow: str, heading: str, description: str):
+def _render_legal_page(
+    template: str,
+    *,
+    active: str,
+    title: str,
+    eyebrow: str,
+    heading: str,
+    description: str,
+    updated_label: str = "17 juli 2026",
+):
     return render_template(
         template,
         active_legal=active,
@@ -19570,7 +19579,7 @@ def _render_legal_page(template: str, *, active: str, title: str, eyebrow: str, 
         page_eyebrow=eyebrow,
         page_heading=heading,
         page_description=description,
-        updated_label="17 juli 2026",
+        updated_label=updated_label,
     )
 
 
@@ -19584,6 +19593,7 @@ def privacy_page():
         eyebrow="Integritet",
         heading="Integritetspolicy",
         description="Hur MX Fantasy League hanterar personuppgifter och cookies.",
+        updated_label="22 december 2026",
     )
 
 

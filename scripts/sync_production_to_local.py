@@ -80,6 +80,8 @@ SYNC_TABLES = [
     "user_checklist_items",
     "daily_site_stats",
     "daily_visitor_sightings",
+    "daily_visitor_bindings",
+    "site_visit_events",
     "barniva_schema_workspaces",
     "barniva_schema_workspace_versions",
 ]
