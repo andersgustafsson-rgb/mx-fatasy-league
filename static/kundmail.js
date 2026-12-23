@@ -1139,7 +1139,7 @@ Hör av dig om du vill att vi avbryter ordern eller om du har frågor.`;
       const reason = cleanStr(extras.delayReason);
       body = `${intro}Vi måste tyvärr meddela att ${prod} är slut i lager just nu.`;
       if (when) {
-        body += ` Vi beräknar att den finns tillgänglig igen ${when}.`;
+        body += ` Vi beräknar att den kan levereras ${when}.`;
       } else {
         body += ` Leveransdatumet är i nuläget okänt — vi återkommer så snart vi har mer information.`;
       }
@@ -1505,7 +1505,7 @@ Kontakt os, hvis du ønsker at annullere ordren, eller hvis du har spørgsmål.`
       const reason = cleanStr(extras.delayReason);
       body = `${intro}Vi er desværre nødt til at meddele, at ${prod} er udsolgt lige nu.`;
       if (when) {
-        body += ` Vi beregner, at den er tilgængelig igen ${when}.`;
+        body += ` Vi beregner, at den kan leveres ${when}.`;
       } else {
         body += ` Leveringsdatoen er i øjeblikket ukendt — vi vender tilbage, så snart vi har mere information.`;
       }
@@ -1870,7 +1870,7 @@ Please let us know if you would like us to cancel the order, or if you have any 
       const reason = cleanStr(extras.delayReason);
       body = `${intro}We regret to inform you that ${prod} is currently out of stock.`;
       if (when) {
-        body += ` We calculate that it will be available again on ${when}.`;
+        body += ` We calculate that it can be delivered on ${when}.`;
       } else {
         body += ` The delivery date is currently unknown — we will update you as soon as we have more information.`;
       }
