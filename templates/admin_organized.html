@@ -385,6 +385,24 @@
         .ap-dash-cat__sub {
             margin: 0.3rem 0 0; font-size: 0.78rem; color: var(--ap-muted); line-height: 1.35;
         }
+        .ap-visit-toggle { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
+        .ap-visit-toggle .ap-btn[aria-pressed="true"] { border-color: #38bdf8; color: #e0f2fe; }
+        .ap-visit-tops { margin-top: 0.75rem; }
+        .ap-visit-tops > summary { cursor: pointer; color: #cbd5e1; font-size: 0.78rem; font-weight: 700; }
+        .ap-visit-log-wrap { margin-top: 0.75rem; overflow-x: auto; max-width: 100%; }
+        #visit-log-recent { width: 100%; table-layout: fixed; }
+        #visit-log-recent th, #visit-log-recent td { vertical-align: top; padding: 0.25rem 0.3rem; }
+        #visit-log-recent th:nth-child(1), #visit-log-recent td:nth-child(1) { width: 4.6rem; }
+        #visit-log-recent th:nth-child(2), #visit-log-recent td:nth-child(2) { width: 28%; word-break: break-all; }
+        #visit-log-recent th:nth-child(3), #visit-log-recent td:nth-child(3) { width: 6.5rem; }
+        .visit-ua { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .visit-ua-full { display: none; white-space: normal; word-break: break-word; opacity: 0.85; }
+        .visit-ua-btn { background: none; border: 0; color: inherit; padding: 0; text-align: left; width: 100%; cursor: pointer; }
+        .visit-ua-btn[aria-expanded="true"] .visit-ua { display: none; }
+        .visit-ua-btn[aria-expanded="true"] .visit-ua-full { display: block; }
+        @media (max-width: 640px) {
+            #visit-log-recent th:nth-child(2), #visit-log-recent td:nth-child(2) { width: 22%; }
+        }
         .ap-dash-cat__h3 {
             margin: 0.75rem 0 0.45rem;
             font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em;
@@ -1102,7 +1120,12 @@
                 <div class="ap-dash-cat__head">
                     <div class="ap-dash-cat__eyebrow">Trafik</div>
                     <div class="ap-dash-cat__title">Besökare &amp; trafik</div>
-                    <p class="ap-dash-cat__sub" id="ap-traffic-note">Unika = samma besökscookie under dagen. Crawlers filtreras. Endast publika spelsidor.</p>
+                    <p class="ap-dash-cat__sub" id="ap-traffic-note">Bara människor. Bottar och misstänkta är borträknade.</p>
+                    <div class="ap-visit-toggle" role="group" aria-label="Vilka besök som räknas">
+                        <button type="button" class="ap-btn ap-btn--sm" id="visit-aud-humans" aria-pressed="true">Människor</button>
+                        <button type="button" class="ap-btn ap-btn--sm" id="visit-aud-all" aria-pressed="false">Alla inkl. bottar</button>
+                    </div>
+                    <p class="ap-dash-note" id="visit-filtered-today">Bortfiltrerat idag: –</p>
                 </div>
                 <div class="ap-dash-cat__hero">
                     <div class="ap-dash-cat__stat">
@@ -1170,23 +1193,26 @@
                         <div class="meta">första träff eller ignorerad cookie</div>
                     </div>
                 </div>
-                <div class="ap-dash-cat__grid" style="margin-top:0.75rem;">
-                    <div>
-                        <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste sidor</div>
-                        <ul class="ap-suspect-list" id="visit-log-paths"></ul>
+                <details class="ap-visit-tops">
+                    <summary>Vanligaste sidor och webbläsare</summary>
+                    <div class="ap-dash-cat__grid" style="margin-top:0.75rem;">
+                        <div>
+                            <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste sidor</div>
+                            <ul class="ap-suspect-list" id="visit-log-paths"></ul>
+                        </div>
+                        <div>
+                            <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste webbläsare</div>
+                            <ul class="ap-suspect-list" id="visit-log-agents"></ul>
+                        </div>
                     </div>
-                    <div>
-                        <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste webbläsare</div>
-                        <ul class="ap-suspect-list" id="visit-log-agents"></ul>
-                    </div>
-                </div>
-                <div style="margin-top:0.75rem;overflow:auto;">
+                </details>
+                <div class="ap-visit-log-wrap">
                     <table class="w-full text-xs text-left" id="visit-log-recent">
                         <thead>
                             <tr>
                                 <th>Tid</th>
                                 <th>Sida</th>
-                                <th>Cookie</th>
+                                <th>Klass</th>
                                 <th>Webbläsare</th>
                             </tr>
                         </thead>
@@ -3487,7 +3513,8 @@
             };
             const fmtPct = (n) => (n == null || Number.isNaN(Number(n)) ? '–' : `${Number(n)}%`);
             try {
-                const res = await fetch('/admin/api/dashboard');
+                const audience = window.visitAudience === 'all' ? 'all' : 'humans';
+                const res = await fetch('/admin/api/dashboard?audience=' + audience);
                 const data = await res.json();
                 const errEl = document.getElementById('apDashErr');
                 if (!res.ok || !data.ok) {
@@ -3603,8 +3630,17 @@
                 const trafficNote = document.getElementById('ap-traffic-note');
                 if (trafficNote) {
                     trafficNote.textContent = v.week_uv_note
-                        || 'Unika = samma besökscookie under dagen. Crawlers filtreras. Endast publika spelsidor.';
+                        || 'Bara människor. Bottar och misstänkta är borträknade.';
                 }
+                const filtered = v.filtered_today || {};
+                const filteredEl = document.getElementById('visit-filtered-today');
+                if (filteredEl) {
+                    filteredEl.textContent = `Bortfiltrerat idag: ${filtered.bots ?? 0} bottar, ${filtered.suspects ?? 0} misstänkta`;
+                }
+                const humansBtn = document.getElementById('visit-aud-humans');
+                const allBtn = document.getElementById('visit-aud-all');
+                if (humansBtn) humansBtn.setAttribute('aria-pressed', audience === 'humans' ? 'true' : 'false');
+                if (allBtn) allBtn.setAttribute('aria-pressed', audience === 'all' ? 'true' : 'false');
 
                 set('kpi-leagues', String(data.leagues ?? 0));
                 const pending = Number(data.pending_league_requests || 0);
@@ -5631,6 +5667,21 @@
             }
         }
 
+        function setVisitAudience(mode) {
+            window.visitAudience = mode === 'all' ? 'all' : 'humans';
+            if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
+            if (typeof loadVisitLog === 'function') loadVisitLog();
+        }
+
+        document.getElementById('visit-aud-humans')?.addEventListener('click', () => setVisitAudience('humans'));
+        document.getElementById('visit-aud-all')?.addEventListener('click', () => setVisitAudience('all'));
+        document.getElementById('visit-log-recent')?.addEventListener('click', (ev) => {
+            const btn = ev.target && ev.target.closest && ev.target.closest('.visit-ua-btn');
+            if (!btn) return;
+            const open = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+
         async function loadVisitStats() {
             try {
                 const response = await fetch('/admin/api/visit_stats?days=90');
@@ -5712,7 +5763,8 @@
 
         async function loadVisitLog() {
             try {
-                const response = await fetch('/admin/api/visit_log?limit=40');
+                const audience = window.visitAudience === 'all' ? 'all' : 'humans';
+                const response = await fetch('/admin/api/visit_log?limit=40&audience=' + audience);
                 const data = await response.json();
                 if (!response.ok || !data.ok) return;
                 const note = document.getElementById('visit-log-note');
@@ -5741,7 +5793,12 @@
                 if (body) {
                     const rows = data.recent || [];
                     body.innerHTML = rows.length
-                        ? rows.map((r) => `<tr><td>${escapeVisitText(r.time)}</td><td>${escapeVisitText(r.path)}</td><td>${r.had_cookie ? 'ja' : 'nej'}</td><td>${escapeVisitText(r.user_agent)}</td></tr>`).join('')
+                        ? rows.map((r) => {
+                            const klass = r.visitor_class === 'bot' ? 'bot' : (r.visitor_class === 'suspect' ? 'misstänkt' : 'människa');
+                            const reason = r.bot_reason ? ` · ${r.bot_reason}` : '';
+                            const ua = r.user_agent || '';
+                            return `<tr><td>${escapeVisitText(r.time)}</td><td>${escapeVisitText(r.path)}</td><td>${escapeVisitText(klass + reason)}</td><td><button type="button" class="visit-ua-btn" aria-expanded="false" title="Visa hela webbläsaren"><span class="visit-ua">${escapeVisitText(ua)}</span><span class="visit-ua-full">${escapeVisitText(ua)}</span></button></td></tr>`;
+                        }).join('')
                         : '<tr><td colspan="4">Ingen logg ännu</td></tr>';
                 }
             } catch (error) {

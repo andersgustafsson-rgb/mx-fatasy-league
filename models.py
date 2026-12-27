@@ -726,6 +726,10 @@ class SiteVisitEvent(db.Model):
     visitor_key = db.Column(db.String(64), nullable=False, default="")
     ip_hash = db.Column(db.String(16), nullable=False, default="")
     had_cookie = db.Column(db.Boolean, nullable=False, default=False)
+    # human | suspect | bot — raw row is kept; admin default counts only human.
+    visitor_class = db.Column(db.String(16), nullable=False, default="human")
+    bot_reason = db.Column(db.String(160), nullable=False, default="")
+    logged_in = db.Column(db.Boolean, nullable=False, default=False)
 
 
 # --- Motocross of Nations (MXoN) fantasy ---

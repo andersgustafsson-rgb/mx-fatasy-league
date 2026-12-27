@@ -1304,6 +1304,7 @@ def _admin_dashboard_insights(
 	today_signups: int,
 	week_uv_sum: int,
 	week_signups: int,
+	audience: str = "humans",
 ) -> dict:
 	"""Phase-A engagement KPIs from existing DB (no new page tracking)."""
 	now = datetime.utcnow()
@@ -1344,24 +1345,28 @@ def _admin_dashboard_insights(
 	}
 
 	try:
-		from visit_stats import today_stockholm
+		from visit_stats import human_visitor_keys, today_stockholm
 
 		end = today_stockholm()
 		start = end - timedelta(days=6)
-		rows = (
-			db.session.query(
-				DailyVisitorSighting.visitor_key,
-				db.func.count(DailyVisitorSighting.day),
+		if (audience or "humans") == "all":
+			rows = (
+				db.session.query(
+					DailyVisitorSighting.visitor_key,
+					db.func.count(DailyVisitorSighting.day),
+				)
+				.filter(
+					DailyVisitorSighting.day >= start,
+					DailyVisitorSighting.day <= end,
+				)
+				.group_by(DailyVisitorSighting.visitor_key)
+				.all()
 			)
-			.filter(
-				DailyVisitorSighting.day >= start,
-				DailyVisitorSighting.day <= end,
-			)
-			.group_by(DailyVisitorSighting.visitor_key)
-			.all()
-		)
-		unique_keys = len(rows)
-		returning = sum(1 for _k, n in rows if int(n or 0) >= 2)
+			pairs = [(k, int(n or 0)) for k, n in rows]
+		else:
+			pairs = human_visitor_keys(start, end)
+		unique_keys = len(pairs)
+		returning = sum(1 for _k, n in pairs if int(n or 0) >= 2)
 		insights["visitors"] = {
 			"unique_keys_7d": unique_keys,
 			"returning_7d": returning,
@@ -1492,10 +1497,11 @@ def admin_dashboard_stats():
 	peak: dict = {}
 	visit_series: list = []
 	visit_err = None
+	visit: dict = {}
 	try:
 		from visit_stats import get_visit_summary
 
-		visit = get_visit_summary(days=14)
+		visit = get_visit_summary(days=14, audience=request.args.get("audience", "humans"))
 		today = visit.get("today") or {}
 		week = visit.get("last_7_days") or {}
 		peak = visit.get("peak") or {}
@@ -1597,6 +1603,7 @@ def admin_dashboard_stats():
 	week_uv_sum = int(week.get("unique_visitors") or 0)
 	week_signups = int(week.get("new_signups") or 0)
 	insights = None
+	audience = request.args.get("audience", "humans")
 	try:
 		insights = _admin_dashboard_insights(
 			today_uv,
@@ -1604,6 +1611,7 @@ def admin_dashboard_stats():
 			today_signups,
 			week_uv_sum,
 			week_signups,
+			audience=audience,
 		)
 	except Exception as insights_err:
 		insights = {"ok": False, "error": str(insights_err)}
@@ -1629,7 +1637,10 @@ def admin_dashboard_stats():
 				"peak_uv": int(peak.get("unique_visitors") or 0),
 				"peak_day": peak.get("day"),
 				"series": visit_series,
-				"week_uv_note": "Unika = samma besökscookie under dagen. Summan över 7 dagar kan räkna samma person flera gånger.",
+				"week_uv_note": visit.get("unique_note")
+				or "Unika = samma besökscookie under dagen. Summan över 7 dagar kan räkna samma person flera gånger.",
+				"audience": visit.get("audience") or "humans",
+				"filtered_today": visit.get("filtered_today") or {"bots": 0, "suspects": 0},
 			},
 			"insights": insights,
 			"picks": picks,
@@ -1652,7 +1663,8 @@ def admin_visit_stats():
 		from visit_stats import get_visit_summary
 
 		days = request.args.get("days", 14, type=int)
-		return jsonify({"ok": True, **get_visit_summary(days=days)})
+		audience = request.args.get("audience", "humans")
+		return jsonify({"ok": True, **get_visit_summary(days=days, audience=audience)})
 	except Exception as e:
 		return jsonify({"ok": False, "error": str(e)}), 500
 
@@ -1666,7 +1678,8 @@ def admin_visit_log():
 		from visit_stats import get_visit_log
 
 		limit = request.args.get("limit", 40, type=int)
-		return jsonify({"ok": True, **get_visit_log(limit=limit)})
+		audience = request.args.get("audience", "humans")
+		return jsonify({"ok": True, **get_visit_log(limit=limit, audience=audience)})
 	except Exception as e:
 		return jsonify({"ok": False, "error": str(e)}), 500
 
