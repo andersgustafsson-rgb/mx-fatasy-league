@@ -387,22 +387,6 @@
         }
         .ap-visit-toggle { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; }
         .ap-visit-toggle .ap-btn[aria-pressed="true"] { border-color: #38bdf8; color: #e0f2fe; }
-        .ap-visit-tops { margin-top: 0.75rem; }
-        .ap-visit-tops > summary { cursor: pointer; color: #cbd5e1; font-size: 0.78rem; font-weight: 700; }
-        .ap-visit-log-wrap { margin-top: 0.75rem; overflow-x: auto; max-width: 100%; }
-        #visit-log-recent { width: 100%; table-layout: fixed; }
-        #visit-log-recent th, #visit-log-recent td { vertical-align: top; padding: 0.25rem 0.3rem; }
-        #visit-log-recent th:nth-child(1), #visit-log-recent td:nth-child(1) { width: 4.6rem; }
-        #visit-log-recent th:nth-child(2), #visit-log-recent td:nth-child(2) { width: 28%; word-break: break-all; }
-        #visit-log-recent th:nth-child(3), #visit-log-recent td:nth-child(3) { width: 6.5rem; }
-        .visit-ua { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .visit-ua-full { display: none; white-space: normal; word-break: break-word; opacity: 0.85; }
-        .visit-ua-btn { background: none; border: 0; color: inherit; padding: 0; text-align: left; width: 100%; cursor: pointer; }
-        .visit-ua-btn[aria-expanded="true"] .visit-ua { display: none; }
-        .visit-ua-btn[aria-expanded="true"] .visit-ua-full { display: block; }
-        @media (max-width: 640px) {
-            #visit-log-recent th:nth-child(2), #visit-log-recent td:nth-child(2) { width: 22%; }
-        }
         .ap-dash-cat__h3 {
             margin: 0.75rem 0 0.45rem;
             font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em;
@@ -1173,53 +1157,6 @@
                         <div class="val" id="ins-return-visitors">–</div>
                         <div class="meta" id="ins-return-visitors-meta">samma besökare på 2+ dagar</div>
                     </div>
-                </div>
-                <h3 class="ap-dash-cat__h3">Dagens besökslogg</h3>
-                <p class="ap-dash-note" id="visit-log-note">Sökväg och webbläsare för räknade träffar. Tom tills den nya räknaren fått trafik.</p>
-                <div class="ap-dash-cat__grid" id="visit-log-kpis">
-                    <div class="ap-dash-cat__card">
-                        <div class="lbl">Loggade träffar</div>
-                        <div class="val" id="visit-log-hits">–</div>
-                        <div class="meta" id="visit-log-hits-meta">från nya loggen</div>
-                    </div>
-                    <div class="ap-dash-cat__card">
-                        <div class="lbl">Med cookie</div>
-                        <div class="val" id="visit-log-cookie">–</div>
-                        <div class="meta">återkommande webbläsare</div>
-                    </div>
-                    <div class="ap-dash-cat__card">
-                        <div class="lbl">Utan cookie</div>
-                        <div class="val" id="visit-log-nocookie">–</div>
-                        <div class="meta">första träff eller ignorerad cookie</div>
-                    </div>
-                </div>
-                <details class="ap-visit-tops">
-                    <summary>Vanligaste sidor och webbläsare</summary>
-                    <div class="ap-dash-cat__grid" style="margin-top:0.75rem;">
-                        <div>
-                            <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste sidor</div>
-                            <ul class="ap-suspect-list" id="visit-log-paths"></ul>
-                        </div>
-                        <div>
-                            <div class="lbl" style="margin-bottom:0.35rem;">Vanligaste webbläsare</div>
-                            <ul class="ap-suspect-list" id="visit-log-agents"></ul>
-                        </div>
-                    </div>
-                </details>
-                <div class="ap-visit-log-wrap">
-                    <table class="w-full text-xs text-left" id="visit-log-recent">
-                        <thead>
-                            <tr>
-                                <th>Tid</th>
-                                <th>Sida</th>
-                                <th>Klass</th>
-                                <th>Webbläsare</th>
-                            </tr>
-                        </thead>
-                        <tbody id="visit-log-recent-body">
-                            <tr><td colspan="4">Ingen logg ännu</td></tr>
-                        </tbody>
-                    </table>
                 </div>
             </div>
 
@@ -5670,7 +5607,6 @@
         function setVisitAudience(mode) {
             window.visitAudience = mode === 'all' ? 'all' : 'humans';
             if (typeof loadAdminDashboard === 'function') loadAdminDashboard();
-            if (typeof loadVisitLog === 'function') loadVisitLog();
         }
 
         document.getElementById('visit-aud-humans')?.addEventListener('click', () => setVisitAudience('humans'));
@@ -5762,6 +5698,7 @@
         }
 
         async function loadVisitLog() {
+            if (!document.getElementById('visit-log-recent-body')) return;
             try {
                 const audience = window.visitAudience === 'all' ? 'all' : 'humans';
                 const response = await fetch('/admin/api/visit_log?limit=40&audience=' + audience);
