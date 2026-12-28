@@ -39,14 +39,27 @@
     return state.view === "archived";
   }
 
-  function setSaved() {
+  function setSaveMessage(message, isError) {
     var el = $("fu-save");
+    var text = $("fu-save-text");
+    el.hidden = false;
+    el.classList.toggle("is-error", !!isError);
+    if (text) text.textContent = message;
+    else el.textContent = message;
+  }
+
+  function setSaved() {
     var now = new Date();
     var hh = String(now.getHours()).padStart(2, "0");
     var mm = String(now.getMinutes()).padStart(2, "0");
     var ss = String(now.getSeconds()).padStart(2, "0");
-    el.hidden = false;
-    el.textContent = "Sparad " + hh + ":" + mm + ":" + ss;
+    setSaveMessage("Sparad " + hh + ":" + mm + ":" + ss, false);
+  }
+
+  function setButtonLabel(btn, text) {
+    var label = btn.querySelector(".fu-btn__label");
+    if (label) label.textContent = text;
+    else btn.textContent = text;
   }
 
   function matches(task) {
@@ -81,10 +94,11 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fu-tab" + (tab.db_id === state.tabId ? " is-on" : "");
-      btn.appendChild(document.createTextNode(tab.title + " "));
+      btn.appendChild(document.createTextNode(tab.title));
       var count = document.createElement("span");
-      count.className = "fu-tab__done";
-      count.textContent = tab.done + "/" + tab.total + " klara";
+      count.className = "fu-tab__count";
+      if (tab.total > 0 && tab.done === tab.total) count.classList.add("is-complete");
+      count.textContent = tab.done + "/" + tab.total;
       btn.appendChild(count);
       btn.addEventListener("click", function () {
         state.tabId = tab.db_id;
@@ -103,9 +117,12 @@
     $("fu-archive-tab").hidden = viewingArchived() || !tab;
     $("fu-restore-tab").hidden = !viewingArchived() || !tab;
     $("fu-delete-tab").hidden = !tab;
-    $("fu-toggle-archive").textContent = viewingArchived()
-      ? "Visa aktiva flikar"
-      : (archivedCount ? "Arkiverade (" + archivedCount + ")" : "Arkiverade");
+    setButtonLabel(
+      $("fu-toggle-archive"),
+      viewingArchived()
+        ? "Visa aktiva flikar"
+        : (archivedCount ? "Arkiverade (" + archivedCount + ")" : "Arkiverade")
+    );
     note.hidden = !viewingArchived() || !tab;
     $("fu-new-task").disabled = viewingArchived() || !tab;
   }
@@ -131,8 +148,7 @@
         applyTask(data.task, data.tab);
         setSaved();
       }).catch(function (err) {
-        $("fu-save").hidden = false;
-        $("fu-save").textContent = err.message;
+        setSaveMessage(err.message, true);
       });
     }, 350);
   }

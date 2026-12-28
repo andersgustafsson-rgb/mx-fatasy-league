@@ -5,32 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Uppföljning</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='uppfoljning.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='uppfoljning.css') }}?v=6" />
 </head>
 <body class="fu-body">
   <header class="fu-top">
-    <div>
+    <div class="fu-top__main">
       <p class="fu-kicker">Intern uppföljning</p>
       <h1>Uppgiftslistor</h1>
+      <p class="fu-user">{{ username }}</p>
     </div>
-    <p class="fu-user">{{ username }}</p>
+    <p class="fu-save" id="fu-save" hidden>
+      <span class="fu-save__dot" aria-hidden="true"></span>
+      <span class="fu-save__text" id="fu-save-text"></span>
+    </p>
   </header>
 
-  <div class="fu-tabs" id="fu-tabs" role="tablist" aria-label="Flikar"></div>
+  <div class="fu-tabs-wrap">
+    <div class="fu-tabs" id="fu-tabs" role="tablist" aria-label="Flikar"></div>
+  </div>
   <div class="fu-tab-actions" id="fu-tab-actions" hidden>
-    <button type="button" class="fu-btn" id="fu-archive-tab">Arkivera flik</button>
-    <button type="button" class="fu-btn" id="fu-restore-tab" hidden>Återställ flik</button>
-    <button type="button" class="fu-btn fu-btn--danger" id="fu-delete-tab">Radera flik</button>
-    <button type="button" class="fu-btn" id="fu-toggle-archive">Arkiverade</button>
+    <button type="button" class="fu-btn" id="fu-archive-tab">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3H4V7zm1 4h14v9H5v-9zm5 2v2h4v-2h-4z" fill="currentColor"/></svg>
+      Arkivera flik
+    </button>
+    <button type="button" class="fu-btn" id="fu-restore-tab" hidden>
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 7l5 5V8c2.8 0 5 2.2 5 5a5 5 0 0 1-8.9 3.1L6.7 17.5A7 7 0 0 0 19 13c0-3.9-3.1-7-7-7z" fill="currentColor"/></svg>
+      Återställ flik
+    </button>
+    <button type="button" class="fu-btn fu-btn--danger" id="fu-delete-tab">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h5v2H3V5h5l1-2zm1 6h2v10h-2V9zm4 0h2v10h-2V9zM6 7h12v14H6V7z" fill="currentColor"/></svg>
+      Radera flik
+    </button>
+    <button type="button" class="fu-btn" id="fu-toggle-archive">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4V4zm2 6h12v10H6V10zm3 3v2h6v-2H9z" fill="currentColor"/></svg>
+      <span class="fu-btn__label">Arkiverade</span>
+    </button>
   </div>
   <p class="fu-archive-note" id="fu-archive-note" hidden>Arkiverad flik. Återställ den för att ändra punkterna.</p>
 
   <div class="fu-toolbar">
-    <button type="button" class="fu-btn" id="fu-new-task">+ Ny uppgift</button>
-    <button type="button" class="fu-btn" id="fu-new-tab">+ Ny flik</button>
-    <button type="button" class="fu-btn fu-btn--accent" id="fu-paste">Klistra in ny lista</button>
-    <button type="button" class="fu-btn" id="fu-export">Exportera JSON</button>
+    <button type="button" class="fu-btn" id="fu-new-task">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z" fill="currentColor"/></svg>
+      + Ny uppgift
+    </button>
+    <button type="button" class="fu-btn" id="fu-new-tab">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7l2 2h7v12H4V5zm7 6H9v2H7v2h2v2h2v-2h2v-2h-2v-2z" fill="currentColor"/></svg>
+      + Ny flik
+    </button>
+    <button type="button" class="fu-btn fu-btn--primary" id="fu-paste">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a2 2 0 0 1 2 2h2v16H5V5h2a2 2 0 0 1 2-2zm0 2v2h6V5H9zm-2 6h10v2H7v-2zm0 4h10v2H7v-2z" fill="currentColor"/></svg>
+      Klistra in ny lista
+    </button>
+    <button type="button" class="fu-btn" id="fu-export">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v7h-2V7H8l4-4zM5 18h14v2H5v-2z" fill="currentColor"/></svg>
+      Exportera JSON
+    </button>
     <label class="fu-btn fu-file">
+      <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-4-4h3V10h2v7h3l-4 4zM5 4h14v2H5V4z" fill="currentColor"/></svg>
       Importera JSON
       <input type="file" id="fu-import-json" accept="application/json,.json" hidden />
     </label>
@@ -46,18 +77,21 @@
     </div>
     <label class="fu-search">
       <span class="sr-only">Sök</span>
+      <svg class="fu-search__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 10.5 4zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" fill="currentColor"/></svg>
       <input type="search" id="fu-search" placeholder="Sök ordernummer, ansvarig, kommentar" />
     </label>
   </div>
 
-  <p class="fu-save" id="fu-save" hidden></p>
   <p class="fu-empty" id="fu-empty">Inga flikar ännu. Klistra in en lista eller skapa en flik.</p>
   <div class="fu-cards" id="fu-cards"></div>
 
   <section class="fu-report" id="fu-report-wrap" hidden>
     <div class="fu-report__head">
       <h2>Återrapportering</h2>
-      <button type="button" class="fu-btn" id="fu-copy-report">Kopiera</button>
+      <button type="button" class="fu-btn" id="fu-copy-report">
+        <svg class="fu-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h11v13H8V4zm-3 3h2v12h11v2H5V7z" fill="currentColor"/></svg>
+        Kopiera
+      </button>
     </div>
     <pre id="fu-report"></pre>
   </section>
@@ -87,11 +121,11 @@
           <input type="text" id="fu-preview-title" />
         </label>
         <div id="fu-preview-list"></div>
-        <button type="button" class="fu-btn fu-btn--accent" id="fu-paste-save">Spara som ny flik</button>
+        <button type="button" class="fu-btn fu-btn--primary" id="fu-paste-save">Spara som ny flik</button>
       </div>
     </form>
   </dialog>
 
-  <script src="{{ url_for('static', filename='uppfoljning.js') }}?v=4" defer></script>
+  <script src="{{ url_for('static', filename='uppfoljning.js') }}?v=6" defer></script>
 </body>
 </html>
