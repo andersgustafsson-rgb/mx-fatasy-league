@@ -13,6 +13,16 @@
     </div>
   </div>
 
+  {% if sx.hero_image or sx.hero_background %}
+  <div class="sxf-stage__venue sxf-stage__venue--full-hero">
+    <h1>{{ sx.city }}</h1>
+    <p>
+      {{ sx.date_short }}
+      {% if sx.coast_line %} / {{ sx.coast_line }}{% endif %}
+    </p>
+  </div>
+  {% endif %}
+
   {% if sx.hero_background %}
   <div class="sxf-hero-banner sxf-hero-banner--overlay"
        style="--sxf-hero-url: url('{{ url_for('static', filename=sx.hero_background) }}');{% if sx.hero_aspect_w and sx.hero_aspect_h %} --sxf-hero-aspect: {{ sx.hero_aspect_w }} / {{ sx.hero_aspect_h }};{% endif %}">
@@ -42,7 +52,7 @@
   </div>
   {% endif %}
 
-  <div class="sxf-plaque{% if sx_format == 'showdown' %} sxf-plaque--ew-logo{% elif sx_format == 'triple_showdown' %} sxf-plaque--tc-ew{% endif %}{% if sx.hero_plaque_background %} sxf-plaque--hero-bg{% if sx.hero_plaque_composed %} sxf-plaque--composed{% endif %}{% endif %}"
+  <div class="sxf-plaque{% if sx_format == 'showdown' %} sxf-plaque--ew-logo{% elif sx_format == 'triple_showdown' %} sxf-plaque--tc-ew{% elif sx_format in ('coast_west', 'coast_east') %} sxf-plaque--coast{% endif %}{% if sx.hero_plaque_background %} sxf-plaque--hero-bg{% if sx.hero_plaque_composed %} sxf-plaque--composed{% endif %}{% endif %}"
        {% if sx.hero_plaque_background %}style="--sxf-plaque-bg: url('{{ url_for('static', filename=sx.hero_plaque_background) }}');{% if sx.hero_aspect_w and sx.hero_aspect_h %} --sxf-plaque-aspect: {{ sx.hero_aspect_w }} / {{ sx.hero_aspect_h }};{% endif %}"{% endif %}>
     {% if sx.hero_plaque_background %}
     <div class="sxf-plaque__hero-bg" aria-hidden="true"></div>
@@ -76,23 +86,18 @@
       </p>
     </div>
 
+    {% if sx_format in ('triple_crown', 'triple_showdown') and not sx.hero_plaque_composed %}
     <div class="sxf-plaque__art" aria-hidden="true">
       <div class="sxf-art-slot">
-        {% if sx_format in ('triple_crown', 'triple_showdown') and not sx.hero_plaque_composed %}
         <div class="sxf-crowns">
           <span class="sxf-crown" title="Main 1">♛</span>
           <span class="sxf-crown sxf-crown--mid" title="Main 2">♛</span>
           <span class="sxf-crown" title="Main 3">♛</span>
         </div>
         <p class="sxf-art-label" data-i18n="picks.sx_tc_mains">3 MAINS</p>
-        {% endif %}
-        {% if sx_format == 'coast_west' %}
-        <div class="sxf-coast-badge sxf-coast-badge--west">W</div>
-        {% elif sx_format == 'coast_east' %}
-        <div class="sxf-coast-badge sxf-coast-badge--east">E</div>
-        {% endif %}
       </div>
     </div>
+    {% endif %}
 
     <div class="sxf-plaque__badge{% if sx_format in ('showdown', 'triple_showdown') %} sxf-plaque__badge--ew-logo{% endif %}" aria-hidden="true">
       {% if sx_format in ('showdown', 'triple_showdown') %}

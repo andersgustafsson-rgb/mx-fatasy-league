@@ -411,6 +411,9 @@ def is_mx_competition(competition) -> bool:
     series = (getattr(competition, "series", None) or "").strip().upper()
     if series == "MX":
         return True
+    # A named series is authoritative. "fox" must not turn SX Foxborough into MX.
+    if series:
+        return False
     name = (getattr(competition, "name", None) or "").strip()
     if not name:
         return False
