@@ -461,6 +461,24 @@ def inject_local_dev_mark():
 
 
 @app.context_processor
+def inject_mobile_nav_flags():
+    """Logged-in / admin flags for the mobile bottom nav include."""
+    logged_in = bool(session.get("user_id"))
+    is_admin = False
+    if logged_in:
+        try:
+            from auth_helpers import is_admin_user
+
+            is_admin = bool(is_admin_user())
+        except Exception:
+            is_admin = False
+    return {
+        "mobile_nav_logged_in": logged_in,
+        "mobile_nav_is_admin": is_admin,
+    }
+
+
+@app.context_processor
 def inject_google_oauth_flags():
     from google_oauth import google_oauth_configured
 

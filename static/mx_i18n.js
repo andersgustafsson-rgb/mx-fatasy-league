@@ -31,6 +31,11 @@
     'tab.settings':          { sv: 'Inställningar', en: 'Settings' },
     'tab.settings.short':    { sv: 'Inst.',       en: 'Settings' },
     'tab.manual':            { sv: 'Manual',      en: 'Manual' },
+    'nav.home':              { sv: 'Hem',         en: 'Home' },
+    'nav.tippa':             { sv: 'Tippa',       en: 'Picks' },
+    'nav.top':               { sv: 'Topp',        en: 'Top' },
+    'nav.leagues':           { sv: 'Ligor',       en: 'Leagues' },
+    'nav.more':              { sv: 'Mer',         en: 'More' },
 
     /* ---- Homepage countdown ---- */
     'countdown.race_start':  { sv: 'Racestart',       en: 'Race Start' },

@@ -118,6 +118,7 @@ Registration: search `register_blueprint` in `main.py`. Bare endpoint aliases: l
 ## Front-end
 
 - Templates: `templates/` (Jinja2, Swedish). Homepage = `templates/index.html`.
+- Mobile bottom nav: `templates/includes/mobile_bottom_nav.html` + `static/mobile_bottom_nav.css` / `.js`.
 - CSS/JS: `static/` (images often `.cursorignore`d — search path strings in code).
 - PWA: `static/sw.js`.
 

@@ -52,5 +52,6 @@
             <a href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">Avbryt</a>
         </p>
     </div>
+  {% include 'includes/mobile_bottom_nav.html' %}
 </body>
 </html>
