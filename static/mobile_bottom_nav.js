@@ -21,12 +21,13 @@
     if (p.indexOf("/race_picks") === 0 || p.indexOf("/mxon_picks") === 0) return "tippa";
     if (p.indexOf("/leagues") === 0 || p.indexOf("/league") === 0) return "ligor";
     if (isHome()) {
-      if (hash === "leaderboard" || hash === "andras-lag") return "topp";
+      if (hash === "leaderboard") return "topp";
       if (hash === "leagues") return "ligor";
       if (
         hash === "stats" ||
         hash === "games" ||
         hash === "season-team" ||
+        hash === "andras-lag" ||
         hash === "settings"
       ) {
         return "mer";
@@ -70,9 +71,45 @@
     return false;
   }
 
+  var navBusy = false;
+
+  function markPending(item) {
+    document.querySelectorAll(".mx-bottom-nav__item").forEach(function (el) {
+      var on = el === item;
+      el.classList.toggle("is-active", on);
+      el.classList.toggle("is-pending", on);
+      if (on) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    });
+    var nav = document.getElementById("mx-bottom-nav");
+    if (nav) nav.setAttribute("aria-busy", "true");
+  }
+
+  function clearPending() {
+    navBusy = false;
+    document.querySelectorAll(".mx-bottom-nav__item.is-pending").forEach(function (el) {
+      el.classList.remove("is-pending");
+    });
+    var nav = document.getElementById("mx-bottom-nav");
+    if (nav) nav.removeAttribute("aria-busy");
+    syncActive();
+  }
+
+  function onNavPointerDown(ev) {
+    if (navBusy) return;
+    var item = ev.currentTarget;
+    if (item.getAttribute("data-nav") === "mer") return;
+    if (item.classList.contains("is-active") && isHome()) return;
+    markPending(item);
+  }
+
   function onNavClick(ev) {
     var item = ev.currentTarget;
     var key = item.getAttribute("data-nav");
+    if (navBusy) {
+      ev.preventDefault();
+      return;
+    }
     if (key === "mer") {
       ev.preventDefault();
       var drawerBtn = document.getElementById("home-menu-open");
@@ -89,21 +126,31 @@
       return;
     }
     setMoreOpen(false);
-    if (!isHome()) return;
-    if (key === "hem") {
-      ev.preventDefault();
-      openHomeTab("race-info");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (key === "topp") {
-      ev.preventDefault();
-      openHomeTab("leaderboard");
-    } else if (key === "ligor") {
-      var leaguesBtn = document.querySelector('.tab-btn[data-tab="leagues"]:not([disabled])');
-      if (leaguesBtn) {
+    if (isHome()) {
+      if (key === "hem") {
         ev.preventDefault();
-        openHomeTab("leagues");
+        openHomeTab("race-info");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (key === "topp") {
+        ev.preventDefault();
+        openHomeTab("leaderboard");
+      } else if (key === "ligor") {
+        var leaguesBtn = document.querySelector('.tab-btn[data-tab="leagues"]:not([disabled])');
+        if (leaguesBtn) {
+          ev.preventDefault();
+          openHomeTab("leagues");
+        }
       }
     }
+    if (ev.defaultPrevented) {
+      item.classList.remove("is-pending");
+      var nav = document.getElementById("mx-bottom-nav");
+      if (nav) nav.removeAttribute("aria-busy");
+      syncActive();
+      return;
+    }
+    navBusy = true;
+    markPending(item);
   }
 
   function boot() {
@@ -111,8 +158,10 @@
     if (!nav) return;
     document.body.classList.add("mx-has-bottom-nav");
     nav.querySelectorAll(".mx-bottom-nav__item").forEach(function (el) {
+      el.addEventListener("pointerdown", onNavPointerDown);
       el.addEventListener("click", onNavClick);
     });
+    window.addEventListener("pageshow", clearPending);
     var backdrop = document.getElementById("mx-more-backdrop");
     if (backdrop) backdrop.addEventListener("click", function () { setMoreOpen(false); });
     document.addEventListener("keydown", function (ev) {

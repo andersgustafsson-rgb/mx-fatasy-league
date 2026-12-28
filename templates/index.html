@@ -7829,7 +7829,7 @@
       const openHashTab = () => {
         const hashTab = (location.hash || '').replace(/^#/, '');
         if (!hashTab) return;
-        if ((hashTab === 'andras-lag' || hashTab === 'leaderboard') && typeof openOthersSeasonTeams === 'function') {
+        if (hashTab === 'andras-lag' && typeof openOthersSeasonTeams === 'function') {
           openOthersSeasonTeams();
           return;
         }

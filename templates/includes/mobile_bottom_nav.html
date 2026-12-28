@@ -1,5 +1,5 @@
 {# Mobile bottom nav. Include once, just before </body>. #}
-<link rel="stylesheet" href="{{ url_for('static', filename='mobile_bottom_nav.css') }}?v=5">
+<link rel="stylesheet" href="{{ url_for('static', filename='mobile_bottom_nav.css') }}?v=7">
 <nav class="mx-bottom-nav" id="mx-bottom-nav" aria-label="Huvudmeny">
   <a class="mx-bottom-nav__item" data-nav="hem" href="{{ url_for('index') }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
@@ -44,4 +44,4 @@
   <a href="{{ url_for('login') }}">Logga in</a>
   {% endif %}
 </div>
-<script src="{{ url_for('static', filename='mobile_bottom_nav.js') }}?v=2" defer></script>
+<script src="{{ url_for('static', filename='mobile_bottom_nav.js') }}?v=4" defer></script>

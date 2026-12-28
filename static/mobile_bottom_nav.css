@@ -86,7 +86,15 @@
     text-decoration: none;
     font: inherit;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: rgba(34, 211, 238, 0.28);
+    touch-action: manipulation;
+    transition: background-color 0.08s ease, color 0.08s ease, transform 0.08s ease;
+  }
+
+  .mx-bottom-nav__item:active {
+    color: #ecfeff;
+    background: rgba(34, 211, 238, 0.28);
+    transform: scale(0.96);
   }
 
   .mx-bottom-nav__item svg {
@@ -124,6 +132,18 @@
 
   .mx-bottom-nav__item.is-active .mx-bottom-nav__label {
     font-weight: 800;
+  }
+
+  .mx-bottom-nav__item.is-pending,
+  .mx-bottom-nav__item.is-active.is-pending {
+    color: #083344;
+    background: #22d3ee;
+    transform: scale(0.96);
+  }
+
+  .mx-bottom-nav__item.is-pending::before,
+  .mx-bottom-nav__item.is-active.is-pending::before {
+    background: #083344;
   }
 
   .mx-more-backdrop {

@@ -1,5 +1,5 @@
 /* PWA service worker: cache static assets + Web Push. */
-const CACHE = "mx-fantasy-v75";
+const CACHE = "mx-fantasy-v78";
 const OFFLINE_URL = "/static/offline.html";
 const NOTIFY_ICON = "/static/icons/mx_fantasy_app_icon_192.png";
 const NOTIFY_BADGE_DATA =
