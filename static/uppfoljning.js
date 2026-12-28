@@ -42,6 +42,24 @@
     return [task.id, task.owner, task.comment].join(" ").toLowerCase().indexOf(q) !== -1;
   }
 
+  function statusClass(status) {
+    if (status === "Klar") return "is-done";
+    if (status === "Pågår") return "is-doing";
+    if (status === "Väntar") return "is-waiting";
+    return "is-todo";
+  }
+
+  function paintStatus(card, status) {
+    var cls = statusClass(status);
+    card.classList.remove("is-done", "is-doing", "is-waiting", "is-todo");
+    card.classList.add(cls);
+    var select = card.querySelector("select");
+    if (select) {
+      select.classList.remove("is-done", "is-doing", "is-waiting", "is-todo");
+      select.classList.add(cls);
+    }
+  }
+
   function renderTabs() {
     var wrap = $("fu-tabs");
     wrap.innerHTML = "";
@@ -49,7 +67,11 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fu-tab" + (tab.db_id === state.tabId ? " is-on" : "");
-      btn.textContent = tab.title + " " + tab.done + "/" + tab.total + " klara";
+      btn.appendChild(document.createTextNode(tab.title + " "));
+      var count = document.createElement("span");
+      count.className = "fu-tab__done";
+      count.textContent = tab.done + "/" + tab.total + " klara";
+      btn.appendChild(count);
       btn.addEventListener("click", function () {
         state.tabId = tab.db_id;
         render();
@@ -111,7 +133,7 @@
     empty.hidden = true;
     tab.tasks.filter(matches).forEach(function (task) {
       var card = document.createElement("article");
-      card.className = "fu-card";
+      card.className = "fu-card " + statusClass(task.status);
       card.dataset.taskId = String(task.db_id);
 
       var head = document.createElement("div");
@@ -154,10 +176,12 @@
         status.appendChild(opt);
       });
       status.dataset.key = task.db_id + ":status";
+      status.classList.add(statusClass(task.status));
       status.addEventListener("focus", function () { focusedKey = status.dataset.key; });
       status.addEventListener("blur", function () { focusedKey = ""; });
       status.addEventListener("change", function () {
         task.status = status.value;
+        paintStatus(card, status.value);
         scheduleSave(task, { status: status.value });
       });
       card.appendChild(field("Status", status));

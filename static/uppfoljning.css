@@ -83,6 +83,14 @@
   border-color: var(--fu-accent);
 }
 
+.fu-tab__done {
+  color: #4ade80;
+}
+
+.fu-tab.is-on .fu-tab__done {
+  color: #14532d;
+}
+
 .fu-toolbar,
 .fu-status-filters {
   display: flex;
@@ -120,6 +128,16 @@
   color: var(--fu-accent);
 }
 
+.fu-chip[data-status="Ej påbörjad"] { color: #cbd5e1; border-color: #64748b; }
+.fu-chip[data-status="Pågår"] { color: #fdba74; border-color: #f59e0b; }
+.fu-chip[data-status="Väntar"] { color: #93c5fd; border-color: #3b82f6; }
+.fu-chip[data-status="Klar"] { color: #86efac; border-color: #22c55e; }
+
+.fu-chip.is-on[data-status="Ej påbörjad"] { background: #475569; color: #f8fafc; border-color: #94a3b8; }
+.fu-chip.is-on[data-status="Pågår"] { background: #b45309; color: #fff7ed; border-color: #f59e0b; }
+.fu-chip.is-on[data-status="Väntar"] { background: #1d4ed8; color: #eff6ff; border-color: #60a5fa; }
+.fu-chip.is-on[data-status="Klar"] { background: #15803d; color: #f0fdf4; border-color: #4ade80; }
+
 .fu-search input,
 .fu-card input,
 .fu-card select,
@@ -156,11 +174,22 @@
 .fu-card {
   background: var(--fu-panel);
   border: 1px solid var(--fu-line);
+  border-left-width: 4px;
   border-radius: 1rem;
   padding: 0.85rem;
   display: grid;
   gap: 0.55rem;
 }
+
+.fu-card.is-todo { border-color: #64748b; background: #151c28; }
+.fu-card.is-doing { border-color: #f59e0b; background: #1c1912; }
+.fu-card.is-waiting { border-color: #3b82f6; background: #121826; }
+.fu-card.is-done { border-color: #22c55e; background: #102018; }
+
+.fu-card select.is-todo { border-color: #64748b; color: #cbd5e1; background: #1e293b; }
+.fu-card select.is-doing { border-color: #f59e0b; color: #fdba74; background: #2a2114; }
+.fu-card select.is-waiting { border-color: #3b82f6; color: #93c5fd; background: #152238; }
+.fu-card select.is-done { border-color: #22c55e; color: #86efac; background: #14301f; }
 
 .fu-card__head {
   display: flex;
