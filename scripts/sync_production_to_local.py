@@ -85,6 +85,8 @@ SYNC_TABLES = [
     "site_visit_events",
     "barniva_schema_workspaces",
     "barniva_schema_workspace_versions",
+    "followup_tabs",
+    "followup_tasks",
 ]
 
 BLOB_COLUMNS = {

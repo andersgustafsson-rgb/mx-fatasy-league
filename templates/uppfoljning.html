@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Uppföljning</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='uppfoljning.css') }}?v=2" />
+</head>
+<body class="fu-body">
+  <header class="fu-top">
+    <div>
+      <p class="fu-kicker">Intern uppföljning</p>
+      <h1>Uppgiftslistor</h1>
+    </div>
+    <p class="fu-user">{{ username }}</p>
+  </header>
+
+  <div class="fu-tabs" id="fu-tabs" role="tablist" aria-label="Flikar"></div>
+
+  <div class="fu-toolbar">
+    <button type="button" class="fu-btn" id="fu-new-task">+ Ny uppgift</button>
+    <button type="button" class="fu-btn" id="fu-new-tab">+ Ny flik</button>
+    <button type="button" class="fu-btn fu-btn--accent" id="fu-paste">Klistra in ny lista</button>
+    <button type="button" class="fu-btn" id="fu-export">Exportera JSON</button>
+    <label class="fu-btn fu-file">
+      Importera JSON
+      <input type="file" id="fu-import-json" accept="application/json,.json" hidden />
+    </label>
+  </div>
+
+  <div class="fu-filters">
+    <div class="fu-status-filters" id="fu-status-filters">
+      <button type="button" class="fu-chip is-on" data-status="">Alla</button>
+      <button type="button" class="fu-chip" data-status="Ej påbörjad">Ej påbörjad</button>
+      <button type="button" class="fu-chip" data-status="Pågår">Pågår</button>
+      <button type="button" class="fu-chip" data-status="Väntar">Väntar</button>
+      <button type="button" class="fu-chip" data-status="Klar">Klar</button>
+    </div>
+    <label class="fu-search">
+      <span class="sr-only">Sök</span>
+      <input type="search" id="fu-search" placeholder="Sök ordernummer, ansvarig, kommentar" />
+    </label>
+  </div>
+
+  <p class="fu-save" id="fu-save" hidden></p>
+  <p class="fu-empty" id="fu-empty">Inga flikar ännu. Klistra in en lista eller skapa en flik.</p>
+  <div class="fu-cards" id="fu-cards"></div>
+
+  <section class="fu-report" id="fu-report-wrap" hidden>
+    <div class="fu-report__head">
+      <h2>Återrapportering</h2>
+      <button type="button" class="fu-btn" id="fu-copy-report">Kopiera</button>
+    </div>
+    <pre id="fu-report"></pre>
+  </section>
+
+  <dialog class="fu-dialog" id="fu-paste-dialog">
+    <form method="dialog" class="fu-dialog__form" id="fu-paste-form">
+      <h2>Klistra in ny lista</h2>
+      <p>Klistra in mejlet eller dokumentet. Befintliga flikar ändras inte.</p>
+      <textarea id="fu-paste-text" rows="10" placeholder="A1 ...&#10;&#10;A2 ...&#10;&#10;B1 ..."></textarea>
+      <div class="fu-dialog__actions">
+        <button type="button" class="fu-btn" id="fu-paste-preview">Förhandsvisa</button>
+        <button type="button" class="fu-btn" value="cancel" id="fu-paste-cancel">Avbryt</button>
+      </div>
+      <div id="fu-preview" hidden>
+        <label>Fliknamn
+          <input type="text" id="fu-preview-title" />
+        </label>
+        <div id="fu-preview-list"></div>
+        <button type="button" class="fu-btn fu-btn--accent" id="fu-paste-save">Spara som ny flik</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='uppfoljning.js') }}?v=2" defer></script>
+</body>
+</html>

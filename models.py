@@ -895,3 +895,40 @@ class FormLabUserData(db.Model):
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
     )
 
+
+class FollowupTab(db.Model):
+    """Internal admin follow-up list. Not part of the public fantasy site."""
+    __tablename__ = "followup_tabs"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(120), nullable=False)
+    archived = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(
+        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
+    tasks = db.relationship(
+        "FollowupTask",
+        backref="tab",
+        cascade="all, delete-orphan",
+        order_by="FollowupTask.sort_order",
+    )
+
+
+class FollowupTask(db.Model):
+    """One follow-up item on an internal admin tab."""
+    __tablename__ = "followup_tasks"
+    id = db.Column(db.Integer, primary_key=True)
+    tab_id = db.Column(db.Integer, db.ForeignKey("followup_tabs.id"), nullable=False, index=True)
+    code = db.Column(db.String(20), nullable=False)
+    category = db.Column(db.String(120), nullable=False, default="")
+    description = db.Column(db.Text, nullable=False, default="")
+    status = db.Column(db.String(32), nullable=False, default="Ej påbörjad")
+    owner = db.Column(db.String(80), nullable=False, default="")
+    comment = db.Column(db.Text, nullable=False, default="")
+    sort_order = db.Column(db.Integer, nullable=False, default=0)
+    updated_at = db.Column(
+        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
+    )
+    updated_by = db.Column(db.String(80), nullable=True)
+    __table_args__ = (db.UniqueConstraint("tab_id", "code", name="uq_followup_tab_code"),)
+

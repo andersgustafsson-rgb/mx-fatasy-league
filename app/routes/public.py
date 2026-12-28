@@ -755,6 +755,7 @@ def robots_txt():
 		"User-agent: *\n"
 		"Allow: /\n"
 		"Disallow: /admin\n"
+		"Disallow: /uppfoljning\n"
 		"Disallow: /api/\n"
 		f"Sitemap: {base}/sitemap.xml\n"
 		f"# AI agents: {base}/llms.txt\n"

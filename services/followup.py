@@ -1,0 +1,205 @@
+"""Internal admin follow-up lists: parse, serialize, import, report."""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime
+from typing import Any
+
+STATUSES = ("Ej påbörjad", "Pågår", "Väntar", "Klar")
+MONTHS_SV = (
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "maj",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "okt",
+    "nov",
+    "dec",
+)
+
+_CODE_RE = re.compile(
+    r"^\s*(?:[-*•]\s*)?(?:punkt\s*)?([A-Za-zÅÄÖåäö]{1,3}\d{1,3})\b[\.\:\)\-–]?\s*(.*)$",
+    re.IGNORECASE,
+)
+_CATEGORY_RE = re.compile(r"^\s*(?:kategori|category)\s*[:\-]\s*(.+)$", re.IGNORECASE)
+
+
+def today_tab_title(today: date | None = None) -> str:
+    d = today or date.today()
+    return f"{d.day} {MONTHS_SV[d.month - 1]}"
+
+
+def normalize_status(value: Any) -> str:
+    text = str(value or "").strip()
+    for status in STATUSES:
+        if text.lower() == status.lower():
+            return status
+    return "Ej påbörjad"
+
+
+def parse_pasted_list(raw: str) -> list[dict[str, str]]:
+    """Split a pasted mail/document into task drafts. Does not write anything."""
+    text = (raw or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not text:
+        return []
+
+    lines = text.split("\n")
+    blocks: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    found_code = False
+
+    for line in lines:
+        match = _CODE_RE.match(line)
+        if match:
+            found_code = True
+            if current:
+                blocks.append(current)
+            current = {
+                "code": match.group(1).upper(),
+                "lines": [match.group(2)] if match.group(2).strip() else [],
+            }
+            continue
+        if current is None:
+            if line.strip():
+                current = {"code": "", "lines": [line]}
+            continue
+        current["lines"].append(line)
+
+    if current:
+        blocks.append(current)
+
+    if not found_code:
+        blocks = []
+        chunks = re.split(r"\n\s*\n", text)
+        for idx, chunk in enumerate(chunks, start=1):
+            chunk = chunk.strip()
+            if chunk:
+                blocks.append({"code": f"P{idx}", "lines": chunk.split("\n")})
+
+    tasks: list[dict[str, str]] = []
+    used: set[str] = set()
+    for idx, block in enumerate(blocks, start=1):
+        code = (block.get("code") or f"P{idx}").upper()
+        base = code
+        n = 2
+        while code in used:
+            code = f"{base}-{n}"
+            n += 1
+        used.add(code)
+        category, description = _split_category(block.get("lines") or [])
+        if not description and not category:
+            continue
+        tasks.append(
+            {
+                "id": code,
+                "category": category,
+                "description": description,
+                "status": "Ej påbörjad",
+                "owner": "",
+                "comment": "",
+            }
+        )
+    return tasks
+
+
+def _split_category(lines: list[str]) -> tuple[str, str]:
+    cleaned = [ln.rstrip() for ln in lines]
+    while cleaned and not cleaned[0].strip():
+        cleaned.pop(0)
+    while cleaned and not cleaned[-1].strip():
+        cleaned.pop()
+    category = ""
+    if cleaned:
+        match = _CATEGORY_RE.match(cleaned[0])
+        if match:
+            category = match.group(1).strip()[:120]
+            cleaned = cleaned[1:]
+    description = "\n".join(cleaned).strip()
+    return category, description
+
+
+def task_to_dict(task) -> dict[str, Any]:
+    return {
+        "db_id": task.id,
+        "id": task.code,
+        "category": task.category or "",
+        "description": task.description or "",
+        "status": task.status or "Ej påbörjad",
+        "owner": task.owner or "",
+        "comment": task.comment or "",
+        "updated_at": _iso(task.updated_at),
+        "updated_by": task.updated_by or "",
+    }
+
+
+def tab_to_dict(tab, include_tasks: bool = True) -> dict[str, Any]:
+    tasks = list(tab.tasks or [])
+    done = sum(1 for t in tasks if t.status == "Klar")
+    payload = {
+        "db_id": tab.id,
+        "id": str(tab.id),
+        "title": tab.title,
+        "tabTitle": tab.title,
+        "archived": bool(tab.archived),
+        "done": done,
+        "total": len(tasks),
+        "updated_at": _iso(tab.updated_at),
+    }
+    if include_tasks:
+        payload["tasks"] = [task_to_dict(t) for t in tasks]
+    return payload
+
+
+def export_backup(tabs) -> dict[str, Any]:
+    return {
+        "tabs": [
+            {
+                "id": str(tab.id),
+                "tabTitle": tab.title,
+                "tasks": [
+                    {
+                        "id": task.code,
+                        "category": task.category or "",
+                        "description": task.description or "",
+                        "status": task.status or "Ej påbörjad",
+                        "owner": task.owner or "",
+                        "comment": task.comment or "",
+                    }
+                    for task in (tab.tasks or [])
+                ],
+            }
+            for tab in tabs
+        ]
+    }
+
+
+def report_text(tab) -> str:
+    lines = [f'Här kommer status på "{tab.title}":']
+    for task in tab.tasks or []:
+        owner = task.owner or ""
+        comment = (task.comment or "").replace("\n", " ").strip()
+        lines.append(f"{task.code}. {task.status} [{owner}] – {comment}")
+    return "\n".join(lines)
+
+
+def next_code(existing_codes: list[str]) -> str:
+    best_letter = "A"
+    best_num = 0
+    for code in existing_codes:
+        match = re.fullmatch(r"([A-ZÅÄÖ]+)(\d+)", (code or "").upper())
+        if not match:
+            continue
+        letter, num = match.group(1), int(match.group(2))
+        if letter > best_letter or (letter == best_letter and num > best_num):
+            best_letter, best_num = letter, num
+    return f"{best_letter}{best_num + 1}"
+
+
+def _iso(value: datetime | None) -> str:
+    if not value:
+        return ""
+    return value.replace(microsecond=0).isoformat() + "Z"
