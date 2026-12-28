@@ -53,9 +53,9 @@ def _touch(tab: FollowupTab | None = None, task: FollowupTask | None = None) -> 
         tab.updated_at = now
 
 
-def _active_tabs():
+def _tabs(archived: bool):
     return (
-        FollowupTab.query.filter_by(archived=False)
+        FollowupTab.query.filter_by(archived=archived)
         .order_by(FollowupTab.created_at.desc(), FollowupTab.id.desc())
         .all()
     )
@@ -78,12 +78,12 @@ def followup_state():
     denied = _admin_api_gate()
     if denied:
         return denied
-    tabs = _active_tabs()
     return jsonify(
         {
             "ok": True,
             "server_time": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
-            "tabs": [tab_to_dict(tab) for tab in tabs],
+            "tabs": [tab_to_dict(tab) for tab in _tabs(False)],
+            "archived_tabs": [tab_to_dict(tab) for tab in _tabs(True)],
         }
     )
 
@@ -120,6 +120,28 @@ def followup_update_tab(tab_id: int):
     _touch(tab)
     db.session.commit()
     return jsonify({"ok": True, "tab": tab_to_dict(tab)})
+
+
+@bp.delete("/uppfoljning/api/tabs/<int:tab_id>")
+def followup_delete_tab(tab_id: int):
+    denied = _admin_api_gate()
+    if denied:
+        return denied
+    tab = FollowupTab.query.get(tab_id)
+    if not tab:
+        return jsonify({"error": "Fliken finns inte"}), 404
+    task_count = len(tab.tasks or [])
+    title = tab.title
+    db.session.delete(tab)
+    db.session.commit()
+    return jsonify(
+        {
+            "ok": True,
+            "deleted": tab_id,
+            "title": title,
+            "task_count": task_count,
+        }
+    )
 
 
 @bp.post("/uppfoljning/api/tabs/<int:tab_id>/tasks")

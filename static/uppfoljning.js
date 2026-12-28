@@ -1,7 +1,8 @@
 (function () {
   "use strict";
 
-  var state = { tabs: [], tabId: null, status: "", q: "" };
+  var state = { tabs: [], archivedTabs: [], tabId: null, view: "active", status: "", q: "" };
+  var deleteTabId = null;
   var saveTimers = {};
   var pendingPatch = {};
   var focusedKey = "";
@@ -21,8 +22,21 @@
     });
   }
 
+  function visibleTabs() {
+    return state.view === "archived" ? state.archivedTabs : state.tabs;
+  }
+
   function currentTab() {
-    return state.tabs.find(function (tab) { return tab.db_id === state.tabId; }) || state.tabs[0] || null;
+    var tabs = visibleTabs();
+    return tabs.find(function (tab) { return tab.db_id === state.tabId; }) || tabs[0] || null;
+  }
+
+  function pointLabel(count) {
+    return count === 1 ? "1 punkt" : count + " punkter";
+  }
+
+  function viewingArchived() {
+    return state.view === "archived";
   }
 
   function setSaved() {
@@ -63,7 +77,7 @@
   function renderTabs() {
     var wrap = $("fu-tabs");
     wrap.innerHTML = "";
-    state.tabs.forEach(function (tab) {
+    visibleTabs().forEach(function (tab) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fu-tab" + (tab.db_id === state.tabId ? " is-on" : "");
@@ -78,6 +92,22 @@
       });
       wrap.appendChild(btn);
     });
+  }
+
+  function renderTabActions() {
+    var tab = currentTab();
+    var actions = $("fu-tab-actions");
+    var note = $("fu-archive-note");
+    var archivedCount = state.archivedTabs.length;
+    actions.hidden = false;
+    $("fu-archive-tab").hidden = viewingArchived() || !tab;
+    $("fu-restore-tab").hidden = !viewingArchived() || !tab;
+    $("fu-delete-tab").hidden = !tab;
+    $("fu-toggle-archive").textContent = viewingArchived()
+      ? "Visa aktiva flikar"
+      : (archivedCount ? "Arkiverade (" + archivedCount + ")" : "Arkiverade");
+    note.hidden = !viewingArchived() || !tab;
+    $("fu-new-task").disabled = viewingArchived() || !tab;
   }
 
   function field(label, el) {
@@ -127,13 +157,17 @@
     wrap.innerHTML = "";
     if (!tab) {
       empty.hidden = false;
+      empty.textContent = viewingArchived()
+        ? "Inga arkiverade flikar."
+        : "Inga flikar ännu. Klistra in en lista eller skapa en flik.";
       $("fu-report-wrap").hidden = true;
       return;
     }
     empty.hidden = true;
+    var readonly = viewingArchived();
     tab.tasks.filter(matches).forEach(function (task) {
       var card = document.createElement("article");
-      card.className = "fu-card " + statusClass(task.status);
+      card.className = "fu-card " + statusClass(task.status) + (readonly ? " is-readonly" : "");
       card.dataset.taskId = String(task.db_id);
 
       var head = document.createElement("div");
@@ -147,6 +181,7 @@
       var cat = document.createElement("input");
       cat.value = task.category || "";
       cat.dataset.key = task.db_id + ":category";
+      cat.disabled = readonly;
       cat.addEventListener("focus", function () { focusedKey = cat.dataset.key; });
       cat.addEventListener("blur", function () { focusedKey = ""; });
       cat.addEventListener("input", function () {
@@ -159,6 +194,7 @@
       desc.rows = 4;
       desc.value = task.description || "";
       desc.dataset.key = task.db_id + ":description";
+      desc.disabled = readonly;
       desc.addEventListener("focus", function () { focusedKey = desc.dataset.key; });
       desc.addEventListener("blur", function () { focusedKey = ""; });
       desc.addEventListener("input", function () {
@@ -176,6 +212,7 @@
         status.appendChild(opt);
       });
       status.dataset.key = task.db_id + ":status";
+      status.disabled = readonly;
       status.classList.add(statusClass(task.status));
       status.addEventListener("focus", function () { focusedKey = status.dataset.key; });
       status.addEventListener("blur", function () { focusedKey = ""; });
@@ -189,6 +226,7 @@
       var owner = document.createElement("input");
       owner.value = task.owner || "";
       owner.dataset.key = task.db_id + ":owner";
+      owner.disabled = readonly;
       owner.addEventListener("focus", function () { focusedKey = owner.dataset.key; });
       owner.addEventListener("blur", function () { focusedKey = ""; });
       owner.addEventListener("input", function () {
@@ -201,6 +239,7 @@
       comment.rows = 4;
       comment.value = task.comment || "";
       comment.dataset.key = task.db_id + ":comment";
+      comment.disabled = readonly;
       comment.addEventListener("focus", function () { focusedKey = comment.dataset.key; });
       comment.addEventListener("blur", function () { focusedKey = ""; });
       comment.addEventListener("input", function () {
@@ -228,8 +267,12 @@
   }
 
   function render() {
-    if (!state.tabId && state.tabs[0]) state.tabId = state.tabs[0].db_id;
+    var tabs = visibleTabs();
+    if (!tabs.some(function (tab) { return tab.db_id === state.tabId; })) {
+      state.tabId = tabs[0] ? tabs[0].db_id : null;
+    }
     renderTabs();
+    renderTabActions();
     renderCards();
     renderReport();
   }
@@ -239,11 +282,14 @@
     var active = document.activeElement;
     var activeKey = active && active.dataset ? active.dataset.key : "";
     state.tabs = payload.tabs || [];
-    if (!state.tabs.some(function (tab) { return tab.db_id === state.tabId; })) {
-      state.tabId = state.tabs[0] ? state.tabs[0].db_id : null;
+    state.archivedTabs = payload.archived_tabs || [];
+    var tabs = visibleTabs();
+    if (!tabs.some(function (tab) { return tab.db_id === state.tabId; })) {
+      state.tabId = tabs[0] ? tabs[0].db_id : null;
     }
-    if (keepFocus || activeKey) {
+    if ((keepFocus || activeKey) && !viewingArchived()) {
       renderTabs();
+      renderTabActions();
       renderReport();
       var tab = currentTab();
       if (!tab) return;
@@ -291,6 +337,7 @@
       method: "POST",
       body: JSON.stringify({ title: title }),
     }).then(function (data) {
+      state.view = "active";
       state.tabId = data.tab.db_id;
       return loadState();
     }).then(setSaved);
@@ -298,6 +345,10 @@
 
   $("fu-new-task").addEventListener("click", function () {
     var tab = currentTab();
+    if (viewingArchived()) {
+      window.alert("Återställ fliken innan du lägger till punkter.");
+      return;
+    }
     if (!tab) {
       window.alert("Skapa en flik först.");
       return;
@@ -358,6 +409,7 @@
       }),
     }).then(function (data) {
       $("fu-paste-dialog").close();
+      state.view = "active";
       state.tabId = data.tab.db_id;
       return loadState();
     }).then(setSaved);
@@ -381,6 +433,67 @@
       return api("/uppfoljning/api/import-json", { method: "POST", body: text });
     }).then(function () {
       $("fu-import-json").value = "";
+      return loadState();
+    }).then(setSaved).catch(function (err) {
+      window.alert(err.message);
+    });
+  });
+
+  $("fu-toggle-archive").addEventListener("click", function () {
+    state.view = viewingArchived() ? "active" : "archived";
+    state.tabId = null;
+    render();
+  });
+
+  $("fu-archive-tab").addEventListener("click", function () {
+    var tab = currentTab();
+    if (!tab || viewingArchived()) return;
+    api("/uppfoljning/api/tabs/" + tab.db_id, {
+      method: "PATCH",
+      body: JSON.stringify({ archived: true }),
+    }).then(function () {
+      state.tabId = null;
+      return loadState();
+    }).then(setSaved).catch(function (err) {
+      window.alert(err.message);
+    });
+  });
+
+  $("fu-restore-tab").addEventListener("click", function () {
+    var tab = currentTab();
+    if (!tab || !viewingArchived()) return;
+    api("/uppfoljning/api/tabs/" + tab.db_id, {
+      method: "PATCH",
+      body: JSON.stringify({ archived: false }),
+    }).then(function (data) {
+      state.view = "active";
+      state.tabId = data.tab.db_id;
+      return loadState();
+    }).then(setSaved).catch(function (err) {
+      window.alert(err.message);
+    });
+  });
+
+  $("fu-delete-tab").addEventListener("click", function () {
+    var tab = currentTab();
+    if (!tab) return;
+    deleteTabId = tab.db_id;
+    $("fu-delete-text").textContent =
+      'Radera fliken "' + tab.title + '"? ' + pointLabel(tab.total) +
+      " försvinner. Det går inte att ångra.";
+    $("fu-delete-dialog").showModal();
+  });
+  $("fu-delete-cancel").addEventListener("click", function () {
+    deleteTabId = null;
+    $("fu-delete-dialog").close();
+  });
+  $("fu-delete-confirm").addEventListener("click", function () {
+    if (!deleteTabId) return;
+    var tabId = deleteTabId;
+    deleteTabId = null;
+    $("fu-delete-dialog").close();
+    api("/uppfoljning/api/tabs/" + tabId, { method: "DELETE" }).then(function () {
+      if (state.tabId === tabId) state.tabId = null;
       return loadState();
     }).then(setSaved).catch(function (err) {
       window.alert(err.message);

@@ -92,10 +92,35 @@
 }
 
 .fu-toolbar,
-.fu-status-filters {
+.fu-status-filters,
+.fu-tab-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
+}
+
+.fu-tab-actions,
+.fu-archive-note {
+  width: min(920px, calc(100% - 1.25rem));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.fu-archive-note {
+  margin-top: 0.55rem;
+  margin-bottom: 0;
+  color: var(--fu-muted);
+}
+
+.fu-btn--danger {
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.fu-card.is-readonly input,
+.fu-card.is-readonly select,
+.fu-card.is-readonly textarea {
+  opacity: 0.85;
 }
 
 .fu-filters {
@@ -286,7 +311,7 @@
 @media (max-width: 639px) {
   .fu-top h1 { font-size: 1.25rem; }
   .fu-btn, .fu-chip, .fu-file { width: 100%; }
-  .fu-toolbar, .fu-status-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .fu-toolbar, .fu-status-filters, .fu-tab-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .fu-status-filters .fu-chip:first-child { grid-column: 1 / -1; }
   .fu-body { padding-bottom: 5.5rem; }
   .mx-local-dev-badge {
