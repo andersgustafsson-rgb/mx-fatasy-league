@@ -227,19 +227,85 @@ def export_backup(tabs) -> dict[str, Any]:
     }
 
 
+_REPORT_STATUS_GROUPS = (
+    ("Väntar", "Väntar på beslut"),
+    ("Pågår", "Pågår"),
+    ("Ej påbörjad", "Ej påbörjad"),
+    ("Klar", "Klar"),
+)
+_TASK_ID_RE = re.compile(r"^([A-Za-zÅÄÖåäö]+)(\d+)(.*)$")
+
+
+def _collapse_ws(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def _task_id_sort_key(code: Any, index: int) -> tuple:
+    """Natural ID sort: letters, then integer, then remainder; unparsed IDs last."""
+    text = str(code or "").strip()
+    match = _TASK_ID_RE.match(text)
+    if match:
+        return (0, match.group(1).upper(), int(match.group(2)), match.group(3), index)
+    return (1, text.upper(), 0, "", index)
+
+
+def _format_report_line(code: Any, order: Any, owner: Any, comment: Any) -> str:
+    task_id = _collapse_ws(code)
+    order_number = _collapse_ws(order)
+    owner_name = _collapse_ws(owner)
+    note = _collapse_ws(comment)
+    line = task_id
+    if order_number:
+        line += f" · order {order_number}"
+    if note:
+        if owner_name:
+            line += f" [{owner_name}]"
+        line += f" – {note}"
+    elif owner_name:
+        line += f" [{owner_name}]"
+    return line
+
+
 def report_text(tab) -> str:
-    lines = [f'Här kommer status på "{tab.title}":']
-    for task in tab.tasks or []:
-        owner = task.owner or ""
-        comment = (task.comment or "").replace("\n", " ").strip()
-        order = (getattr(task, "order_number", None) or "").strip()
-        if order:
-            detail = f"order {order}"
-            if comment:
-                detail = f"{detail} – {comment}"
-            lines.append(f"{task.code}. {task.status} [{owner}] – {detail}")
-        else:
-            lines.append(f"{task.code}. {task.status} [{owner}] – {comment}")
+    """Build the copy-ready follow-up report grouped by status."""
+    tasks = list(tab.tasks or [])
+    done = sum(1 for task in tasks if (task.status or "") == "Klar")
+    total = len(tasks)
+    title = tab.title or ""
+    lines = [f'Här kommer status på "{title}" ({done}/{total} klara):']
+
+    grouped: dict[str, list[tuple[int, Any]]] = {
+        status: [] for status, _heading in _REPORT_STATUS_GROUPS
+    }
+    for index, task in enumerate(tasks):
+        status = task.status or "Ej påbörjad"
+        if status not in grouped:
+            status = "Ej påbörjad"
+        grouped[status].append((index, task))
+
+    blocks: list[str] = []
+    for status, heading in _REPORT_STATUS_GROUPS:
+        items = grouped[status]
+        if not items:
+            continue
+        items.sort(
+            key=lambda pair: _task_id_sort_key(getattr(pair[1], "code", None), pair[0])
+        )
+        block = [f"{heading} ({len(items)}):"]
+        for _index, task in items:
+            block.append(
+                _format_report_line(
+                    getattr(task, "code", None),
+                    getattr(task, "order_number", None),
+                    getattr(task, "owner", None),
+                    getattr(task, "comment", None),
+                )
+            )
+        blocks.append("\n".join(block))
+
+    if blocks:
+        lines.append("")
+        lines.append("\n\n".join(blocks))
     return "\n".join(lines)
 
 

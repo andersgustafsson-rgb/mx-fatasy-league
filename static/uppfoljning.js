@@ -317,6 +317,58 @@
     });
   }
 
+  var REPORT_STATUS_GROUPS = [
+    { status: "Väntar", heading: "Väntar på beslut" },
+    { status: "Pågår", heading: "Pågår" },
+    { status: "Ej påbörjad", heading: "Ej påbörjad" },
+    { status: "Klar", heading: "Klar" }
+  ];
+
+  function collapseWs(value) {
+    return String(value || "").replace(/\s+/g, " ").trim();
+  }
+
+  function taskIdSortKey(code, index) {
+    var text = String(code || "").trim();
+    var match = text.match(/^([A-Za-zÅÄÖåäö]+)(\d+)(.*)$/);
+    if (match) {
+      return {
+        bucket: 0,
+        letters: match[1].toUpperCase(),
+        num: parseInt(match[2], 10),
+        rest: match[3],
+        index: index
+      };
+    }
+    return { bucket: 1, letters: text.toUpperCase(), num: 0, rest: "", index: index };
+  }
+
+  function compareTaskIds(a, b) {
+    if (a.bucket !== b.bucket) return a.bucket - b.bucket;
+    if (a.letters < b.letters) return -1;
+    if (a.letters > b.letters) return 1;
+    if (a.num !== b.num) return a.num - b.num;
+    if (a.rest < b.rest) return -1;
+    if (a.rest > b.rest) return 1;
+    return a.index - b.index;
+  }
+
+  function formatReportLine(task) {
+    var id = collapseWs(task.id);
+    var order = collapseWs(task.orderNumber);
+    var owner = collapseWs(task.owner);
+    var comment = collapseWs(task.comment);
+    var line = id;
+    if (order) line += " · order " + order;
+    if (comment) {
+      if (owner) line += " [" + owner + "]";
+      line += " – " + comment;
+    } else if (owner) {
+      line += " [" + owner + "]";
+    }
+    return line;
+  }
+
   function renderReport() {
     var tab = currentTab();
     var wrap = $("fu-report-wrap");
@@ -325,14 +377,36 @@
       return;
     }
     wrap.hidden = false;
-    var lines = ['Här kommer status på "' + tab.title + '":'];
-    tab.tasks.forEach(function (task) {
-      var comment = String(task.comment || "").replace(/\s+/g, " ").trim();
-      var order = String(task.orderNumber || "").trim();
-      var detail = comment;
-      if (order) detail = comment ? ("order " + order + " – " + comment) : ("order " + order);
-      lines.push(task.id + ". " + task.status + " [" + (task.owner || "") + "] – " + detail);
+    var tasks = tab.tasks || [];
+    var done = typeof tab.done === "number" ? tab.done : tasks.filter(function (task) {
+      return task.status === "Klar";
+    }).length;
+    var total = typeof tab.total === "number" ? tab.total : tasks.length;
+    var lines = ['Här kommer status på "' + tab.title + '" (' + done + "/" + total + " klara):"];
+    var groups = {};
+    REPORT_STATUS_GROUPS.forEach(function (group) {
+      groups[group.status] = [];
     });
+    tasks.forEach(function (task, index) {
+      var status = task.status;
+      if (!groups[status]) status = "Ej påbörjad";
+      groups[status].push({ task: task, key: taskIdSortKey(task.id, index) });
+    });
+    var blocks = [];
+    REPORT_STATUS_GROUPS.forEach(function (group) {
+      var items = groups[group.status];
+      if (!items.length) return;
+      items.sort(function (a, b) { return compareTaskIds(a.key, b.key); });
+      var block = [group.heading + " (" + items.length + "):"];
+      items.forEach(function (item) {
+        block.push(formatReportLine(item.task));
+      });
+      blocks.push(block.join("\n"));
+    });
+    if (blocks.length) {
+      lines.push("");
+      lines.push(blocks.join("\n\n"));
+    }
     $("fu-report").textContent = lines.join("\n");
   }
 
