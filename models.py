@@ -927,6 +927,7 @@ class FollowupTask(db.Model):
     status = db.Column(db.String(32), nullable=False, default="Ej påbörjad")
     owner = db.Column(db.String(80), nullable=False, default="")
     comment = db.Column(db.Text, nullable=False, default="")
+    item_type = db.Column("type", db.String(16), nullable=False, default="task")
     sort_order = db.Column(db.Integer, nullable=False, default=0)
     updated_at = db.Column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False

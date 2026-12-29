@@ -6,6 +6,7 @@ from datetime import date, datetime
 from typing import Any
 
 STATUSES = ("Ej påbörjad", "Pågår", "Väntar", "Klar")
+ITEM_TYPES = ("task", "info")
 MONTHS_SV = (
     "jan",
     "feb",
@@ -31,6 +32,11 @@ _ORDER_RE = re.compile(
     re.IGNORECASE,
 )
 _DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+_INFO_HEADING_RE = re.compile(
+    r"^\s*(?:bra att veta|information|bakgrund|info|förklaring(?:ar)?|"
+    r"priser|prislista|pris)\s*[:.\-–]?\s*(.*)$",
+    re.IGNORECASE,
+)
 
 
 def today_tab_title(today: date | None = None) -> str:
@@ -46,6 +52,30 @@ def normalize_status(value: Any) -> str:
     return "Ej påbörjad"
 
 
+def normalize_type(value: Any) -> str:
+    text = str(value or "").strip().lower()
+    if text in ("info", "information"):
+        return "info"
+    return "task"
+
+
+def type_of(raw: dict[str, Any] | None) -> str:
+    data = raw or {}
+    if "type" not in data and "item_type" not in data:
+        return "task"
+    return normalize_type(data.get("type") or data.get("item_type"))
+
+
+def is_info_item(task: Any) -> bool:
+    if isinstance(task, dict):
+        return normalize_type(task.get("type") or task.get("item_type")) == "info"
+    return normalize_type(getattr(task, "item_type", None) or getattr(task, "type", None)) == "info"
+
+
+def _looks_like_info_heading(line: str) -> bool:
+    return bool(_INFO_HEADING_RE.match(line or ""))
+
+
 def parse_pasted_list(raw: str) -> list[dict[str, str]]:
     """Split a pasted mail/document into task drafts. Does not write anything."""
     text = (raw or "").replace("\r\n", "\n").replace("\r", "\n").strip()
@@ -56,8 +86,15 @@ def parse_pasted_list(raw: str) -> list[dict[str, str]]:
     blocks: list[dict[str, Any]] = []
     current: dict[str, Any] | None = None
     found_code = False
+    found_info_heading = False
 
     for line in lines:
+        if _looks_like_info_heading(line):
+            found_info_heading = True
+            if current:
+                blocks.append(current)
+            current = {"code": "", "type": "info", "lines": [line.strip()]}
+            continue
         match = _CODE_RE.match(line)
         if match:
             found_code = True
@@ -65,30 +102,44 @@ def parse_pasted_list(raw: str) -> list[dict[str, str]]:
                 blocks.append(current)
             current = {
                 "code": match.group(1).upper(),
+                "type": "task",
                 "lines": [match.group(2)] if match.group(2).strip() else [],
             }
             continue
         if current is None:
             if line.strip():
-                current = {"code": "", "lines": [line]}
+                current = {"code": "", "type": "info", "lines": [line]}
             continue
         current["lines"].append(line)
 
     if current:
         blocks.append(current)
 
-    if not found_code:
+    if not found_code and not found_info_heading:
         blocks = []
         chunks = re.split(r"\n\s*\n", text)
         for idx, chunk in enumerate(chunks, start=1):
             chunk = chunk.strip()
             if chunk:
-                blocks.append({"code": f"P{idx}", "lines": chunk.split("\n")})
+                blocks.append({"code": f"P{idx}", "type": "task", "lines": chunk.split("\n")})
+    elif found_code:
+        for block in blocks:
+            if not block.get("code"):
+                block["type"] = "info"
 
     tasks: list[dict[str, str]] = []
     used: set[str] = set()
+    info_n = 0
     for idx, block in enumerate(blocks, start=1):
-        code = (block.get("code") or f"P{idx}").upper()
+        item_type = normalize_type(block.get("type"))
+        raw_code = (block.get("code") or "").strip().upper()
+        if raw_code:
+            code = raw_code
+        elif item_type == "info":
+            info_n += 1
+            code = f"I{info_n}"
+        else:
+            code = f"P{idx}"
         base = code
         n = 2
         while code in used:
@@ -98,9 +149,12 @@ def parse_pasted_list(raw: str) -> list[dict[str, str]]:
         category, description, order_number, task_date = _split_fields(block.get("lines") or [])
         if not description and not category and not order_number and not task_date:
             continue
+        if item_type != "info" and _looks_like_info_heading(description.split("\n", 1)[0] if description else ""):
+            item_type = "info"
         tasks.append(
             {
                 "id": code,
+                "type": item_type,
                 "orderNumber": order_number,
                 "date": task_date,
                 "category": category,
@@ -179,6 +233,7 @@ def task_to_dict(task) -> dict[str, Any]:
         "status": task.status or "Ej påbörjad",
         "owner": task.owner or "",
         "comment": task.comment or "",
+        "type": normalize_type(getattr(task, "item_type", None)),
         "updated_at": _iso(task.updated_at),
         "updated_by": task.updated_by or "",
     }
@@ -186,7 +241,8 @@ def task_to_dict(task) -> dict[str, Any]:
 
 def tab_to_dict(tab, include_tasks: bool = True) -> dict[str, Any]:
     tasks = list(tab.tasks or [])
-    done = sum(1 for t in tasks if t.status == "Klar")
+    work = [t for t in tasks if not is_info_item(t)]
+    done = sum(1 for t in work if t.status == "Klar")
     payload = {
         "db_id": tab.id,
         "id": str(tab.id),
@@ -194,7 +250,8 @@ def tab_to_dict(tab, include_tasks: bool = True) -> dict[str, Any]:
         "tabTitle": tab.title,
         "archived": bool(tab.archived),
         "done": done,
-        "total": len(tasks),
+        "total": len(work),
+        "item_count": len(tasks),
         "updated_at": _iso(tab.updated_at),
     }
     if include_tasks:
@@ -218,6 +275,7 @@ def export_backup(tabs) -> dict[str, Any]:
                         "status": task.status or "Ej påbörjad",
                         "owner": task.owner or "",
                         "comment": task.comment or "",
+                        "type": normalize_type(getattr(task, "item_type", None)),
                     }
                     for task in (tab.tasks or [])
                 ],
@@ -268,7 +326,7 @@ def _format_report_line(code: Any, order: Any, owner: Any, comment: Any) -> str:
 
 def report_text(tab) -> str:
     """Build the copy-ready follow-up report grouped by status."""
-    tasks = list(tab.tasks or [])
+    tasks = [task for task in (tab.tasks or []) if not is_info_item(task)]
     done = sum(1 for task in tasks if (task.status or "") == "Klar")
     total = len(tasks)
     title = tab.title or ""

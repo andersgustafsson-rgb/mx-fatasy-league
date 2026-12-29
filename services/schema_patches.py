@@ -300,7 +300,7 @@ def _ensure_season_team_archives_table() -> None:
         print(f"season_team_archives ensure: {e}")
 
 def _ensure_followup_task_columns() -> None:
-    """Add empty order_number/date on existing follow-up tasks. Never overwrite values."""
+    """Add empty order_number/date and default type=task. Never overwrite values."""
     try:
         from sqlalchemy import inspect
 
@@ -317,6 +317,11 @@ def _ensure_followup_task_columns() -> None:
                 "followup_tasks",
                 "date",
                 '"date" VARCHAR(32) NOT NULL DEFAULT \'\'',
+            )
+            _sqlite_add_column_if_missing(
+                "followup_tasks",
+                "type",
+                '"type" VARCHAR(16) NOT NULL DEFAULT \'task\'',
             )
             return
         if "postgresql" in url:
@@ -345,6 +350,14 @@ def _ensure_followup_task_columns() -> None:
                     )
                 )
                 print("Added missing column followup_tasks.date")
+            if "type" not in existing:
+                db.session.execute(
+                    db.text(
+                        'ALTER TABLE followup_tasks ADD COLUMN IF NOT EXISTS '
+                        '"type" VARCHAR(16) NOT NULL DEFAULT \'task\''
+                    )
+                )
+                print("Added missing column followup_tasks.type")
             db.session.commit()
     except Exception as col_err:
         print(f"Warning: followup task columns skipped: {col_err}")

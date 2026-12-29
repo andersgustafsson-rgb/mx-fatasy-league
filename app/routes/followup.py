@@ -15,6 +15,7 @@ from services.followup import (
     normalize_status,
     order_number_of,
     parse_pasted_list,
+    type_of,
     report_text,
     tab_to_dict,
     task_to_dict,
@@ -169,6 +170,7 @@ def followup_create_task(tab_id: int):
         status=normalize_status(data.get("status")),
         owner=str(data.get("owner") or "")[:80],
         comment=str(data.get("comment") or ""),
+        item_type=type_of(data),
         sort_order=(max((t.sort_order for t in tab.tasks), default=0) + 1),
         updated_by=_actor(),
     )
@@ -212,6 +214,8 @@ def followup_update_task(task_id: int):
         task.owner = str(data.get("owner") or "")[:80]
     if "comment" in data:
         task.comment = str(data.get("comment") or "")
+    if "type" in data or "item_type" in data:
+        task.item_type = type_of(data)
     _touch(task.tab, task)
     db.session.commit()
     return jsonify({"ok": True, "task": task_to_dict(task), "tab": tab_to_dict(task.tab)})
@@ -261,6 +265,7 @@ def followup_import_list():
                 status=normalize_status(raw.get("status")),
                 owner=str(raw.get("owner") or "")[:80],
                 comment=str(raw.get("comment") or ""),
+                item_type=type_of(raw),
                 sort_order=idx,
                 updated_by=_actor(),
             )
@@ -317,6 +322,7 @@ def followup_import_json():
                     status=normalize_status(raw.get("status")),
                     owner=str(raw.get("owner") or "")[:80],
                     comment=str(raw.get("comment") or ""),
+                    item_type=type_of(raw),
                     sort_order=idx,
                     updated_by=_actor(),
                 )

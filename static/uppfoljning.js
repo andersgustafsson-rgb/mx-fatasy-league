@@ -6,7 +6,10 @@
   var saveTimers = {};
   var pendingPatch = {};
   var focusedKey = "";
+  var scrolledKey = "";
+  var scrolledAt = 0;
   var previewTasks = [];
+  var SCROLL_PROTECT_MS = 20000;
 
   function $(id) { return document.getElementById(id); }
 
@@ -62,8 +65,20 @@
     else btn.textContent = text;
   }
 
+  function itemType(task) {
+    return (task && task.type) === "info" ? "info" : "task";
+  }
+
+  function isInfo(task) {
+    return itemType(task) === "info";
+  }
+
   function matches(task) {
-    if (state.status && task.status !== state.status) return false;
+    if (state.status === "Information") {
+      if (!isInfo(task)) return false;
+    } else if (state.status) {
+      if (isInfo(task) || task.status !== state.status) return false;
+    }
     var q = state.q.trim().toLowerCase();
     if (!q) return true;
     return [
@@ -75,6 +90,18 @@
       task.owner,
       task.comment
     ].join(" ").toLowerCase().indexOf(q) !== -1;
+  }
+
+  function visibleTasks(tab) {
+    var tasks = (tab.tasks || []).filter(matches);
+    if (state.status) return tasks;
+    var work = [];
+    var info = [];
+    tasks.forEach(function (task) {
+      if (isInfo(task)) info.push(task);
+      else work.push(task);
+    });
+    return work.concat(info);
   }
 
   function statusClass(status) {
@@ -166,6 +193,7 @@
     if (!tab) return;
     tab.done = tabSummary.done;
     tab.total = tabSummary.total;
+    if (typeof tabSummary.item_count === "number") tab.item_count = tabSummary.item_count;
     tab.title = tabSummary.title;
     var idx = tab.tasks.findIndex(function (item) { return item.db_id === task.db_id; });
     if (idx >= 0) tab.tasks[idx] = task;
@@ -177,6 +205,111 @@
   function growComment(el) {
     el.style.height = "auto";
     el.style.height = Math.max(el.scrollHeight, 54) + "px";
+  }
+
+  function markScrolled(key) {
+    if (!key) return;
+    scrolledKey = key;
+    scrolledAt = Date.now();
+  }
+
+  function activeFieldKey() {
+    var active = document.activeElement;
+    return active && active.dataset ? (active.dataset.key || "") : "";
+  }
+
+  function fieldProtected(key) {
+    if (!key) return false;
+    if (key === focusedKey || key === activeFieldKey()) return true;
+    return key === scrolledKey && (Date.now() - scrolledAt) < SCROLL_PROTECT_MS;
+  }
+
+  function pendingHas(taskId, name) {
+    var patch = pendingPatch[String(taskId)];
+    return !!(patch && Object.prototype.hasOwnProperty.call(patch, name));
+  }
+
+  function captureView() {
+    var fields = {};
+    document.querySelectorAll("#fu-cards [data-key]").forEach(function (el) {
+      fields[el.dataset.key] = {
+        scrollTop: el.scrollTop || 0,
+        selectionStart: typeof el.selectionStart === "number" ? el.selectionStart : null,
+        selectionEnd: typeof el.selectionEnd === "number" ? el.selectionEnd : null
+      };
+    });
+    return {
+      x: window.scrollX || window.pageXOffset || 0,
+      y: window.scrollY || window.pageYOffset || 0,
+      fields: fields,
+      activeKey: activeFieldKey()
+    };
+  }
+
+  function restoreView(view) {
+    if (!view) return;
+    Object.keys(view.fields || {}).forEach(function (key) {
+      var el = document.querySelector('#fu-cards [data-key="' + key + '"]');
+      var saved = view.fields[key];
+      if (!el || !saved) return;
+      if (typeof saved.scrollTop === "number") el.scrollTop = saved.scrollTop;
+      if (saved.selectionStart !== null && document.activeElement === el) {
+        try { el.setSelectionRange(saved.selectionStart, saved.selectionEnd); } catch (err) {}
+      }
+    });
+    window.scrollTo(view.x, view.y);
+  }
+
+  function bindFieldGuard(el) {
+    el.addEventListener("focus", function () { focusedKey = el.dataset.key; });
+    el.addEventListener("blur", function () {
+      if (focusedKey === el.dataset.key) focusedKey = "";
+    });
+    el.addEventListener("scroll", function () { markScrolled(el.dataset.key); });
+  }
+
+  function cardsMatch(tab) {
+    var cards = Array.prototype.slice.call(document.querySelectorAll("#fu-cards .fu-card"));
+    var tasks = visibleTasks(tab);
+    if (cards.length !== tasks.length) return false;
+    for (var i = 0; i < tasks.length; i++) {
+      if (cards[i].dataset.taskId !== String(tasks[i].db_id)) return false;
+      if (cards[i].classList.contains("is-info") !== isInfo(tasks[i])) return false;
+    }
+    return true;
+  }
+
+  function setFieldValue(task, name, value) {
+    var key = task.db_id + ":" + name;
+    if (fieldProtected(key) || pendingHas(task.db_id, name)) return;
+    var el = document.querySelector('#fu-cards [data-key="' + key + '"]');
+    if (!el) return;
+    var next = value || "";
+    if (el.value === next) return;
+    var top = el.scrollTop || 0;
+    el.value = next;
+    if (el.tagName === "TEXTAREA") el.scrollTop = top;
+    if (el.classList.contains("fu-comment")) growComment(el);
+  }
+
+  function patchCards(tab) {
+    visibleTasks(tab).forEach(function (task) {
+      var card = document.querySelector('.fu-card[data-task-id="' + task.db_id + '"]');
+      if (!card) return;
+      var code = card.querySelector(".fu-code");
+      if (code && code.textContent !== task.id) code.textContent = task.id;
+      if (!isInfo(task) && !fieldProtected(task.db_id + ":status")) {
+        paintStatus(card, task.status);
+      }
+      setFieldValue(task, "type", itemType(task));
+      setFieldValue(task, "orderNumber", task.orderNumber);
+      setFieldValue(task, "date", task.date);
+      setFieldValue(task, "category", task.category);
+      setFieldValue(task, "description", task.description);
+      setFieldValue(task, "status", task.status);
+      setFieldValue(task, "owner", task.owner);
+      setFieldValue(task, "comment", task.comment);
+    });
   }
 
   function renderCards() {
@@ -202,9 +335,10 @@
     }
     empty.hidden = true;
     var readonly = viewingArchived();
-    tab.tasks.filter(matches).forEach(function (task) {
+    visibleTasks(tab).forEach(function (task) {
+      var info = isInfo(task);
       var card = document.createElement("article");
-      card.className = "fu-card " + statusClass(task.status) + (readonly ? " is-readonly" : "");
+      card.className = "fu-card " + (info ? "is-info" : statusClass(task.status)) + (readonly ? " is-readonly" : "");
       card.dataset.taskId = String(task.db_id);
 
       var head = document.createElement("div");
@@ -213,6 +347,37 @@
       code.className = "fu-code";
       code.textContent = task.id;
       head.appendChild(code);
+      if (info) {
+        var badge = document.createElement("span");
+        badge.className = "fu-info-label";
+        badge.textContent = "Information";
+        head.appendChild(badge);
+      }
+      var typeSel = document.createElement("select");
+      typeSel.className = "fu-type";
+      [["task", "Uppgift"], ["info", "Information"]].forEach(function (pair) {
+        var opt = document.createElement("option");
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        if (itemType(task) === pair[0]) opt.selected = true;
+        typeSel.appendChild(opt);
+      });
+      typeSel.dataset.key = task.db_id + ":type";
+      typeSel.disabled = readonly;
+      typeSel.setAttribute("aria-label", "Typ");
+      bindFieldGuard(typeSel);
+      typeSel.addEventListener("change", function () {
+        task.type = typeSel.value === "info" ? "info" : "task";
+        var work = (tab.tasks || []).filter(function (item) { return !isInfo(item); });
+        tab.total = work.length;
+        tab.done = work.filter(function (item) { return item.status === "Klar"; }).length;
+        tab.item_count = (tab.tasks || []).length;
+        scheduleSave(task, { type: task.type });
+        renderTabs();
+        renderCards();
+        renderReport();
+      });
+      head.appendChild(typeSel);
       card.appendChild(head);
 
       var order = document.createElement("input");
@@ -220,8 +385,7 @@
       order.value = task.orderNumber || "";
       order.dataset.key = task.db_id + ":orderNumber";
       order.disabled = readonly;
-      order.addEventListener("focus", function () { focusedKey = order.dataset.key; });
-      order.addEventListener("blur", function () { focusedKey = ""; });
+      bindFieldGuard(order);
       order.addEventListener("input", function () {
         task.orderNumber = order.value;
         scheduleSave(task, { orderNumber: order.value });
@@ -233,8 +397,7 @@
       date.placeholder = "2026-02-15";
       date.dataset.key = task.db_id + ":date";
       date.disabled = readonly;
-      date.addEventListener("focus", function () { focusedKey = date.dataset.key; });
-      date.addEventListener("blur", function () { focusedKey = ""; });
+      bindFieldGuard(date);
       date.addEventListener("input", function () {
         task.date = date.value;
         scheduleSave(task, { date: date.value });
@@ -245,8 +408,7 @@
       cat.value = task.category || "";
       cat.dataset.key = task.db_id + ":category";
       cat.disabled = readonly;
-      cat.addEventListener("focus", function () { focusedKey = cat.dataset.key; });
-      cat.addEventListener("blur", function () { focusedKey = ""; });
+      bindFieldGuard(cat);
       cat.addEventListener("input", function () {
         task.category = cat.value;
         scheduleSave(task, { category: cat.value });
@@ -258,45 +420,44 @@
       desc.value = task.description || "";
       desc.dataset.key = task.db_id + ":description";
       desc.disabled = readonly;
-      desc.addEventListener("focus", function () { focusedKey = desc.dataset.key; });
-      desc.addEventListener("blur", function () { focusedKey = ""; });
+      bindFieldGuard(desc);
       desc.addEventListener("input", function () {
         task.description = desc.value;
         scheduleSave(task, { description: desc.value });
       });
       card.appendChild(field("Beskrivning", desc));
 
-      var status = document.createElement("select");
-      ["Ej påbörjad", "Pågår", "Väntar", "Klar"].forEach(function (name) {
-        var opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        if (task.status === name) opt.selected = true;
-        status.appendChild(opt);
-      });
-      status.dataset.key = task.db_id + ":status";
-      status.disabled = readonly;
-      status.classList.add(statusClass(task.status));
-      status.addEventListener("focus", function () { focusedKey = status.dataset.key; });
-      status.addEventListener("blur", function () { focusedKey = ""; });
-      status.addEventListener("change", function () {
-        task.status = status.value;
-        paintStatus(card, status.value);
-        scheduleSave(task, { status: status.value });
-      });
-      card.appendChild(field("Status", status));
+      if (!info) {
+        var status = document.createElement("select");
+        ["Ej påbörjad", "Pågår", "Väntar", "Klar"].forEach(function (name) {
+          var opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          if (task.status === name) opt.selected = true;
+          status.appendChild(opt);
+        });
+        status.dataset.key = task.db_id + ":status";
+        status.disabled = readonly;
+        status.classList.add(statusClass(task.status));
+        bindFieldGuard(status);
+        status.addEventListener("change", function () {
+          task.status = status.value;
+          paintStatus(card, status.value);
+          scheduleSave(task, { status: status.value });
+        });
+        card.appendChild(field("Status", status));
 
-      var owner = document.createElement("input");
-      owner.value = task.owner || "";
-      owner.dataset.key = task.db_id + ":owner";
-      owner.disabled = readonly;
-      owner.addEventListener("focus", function () { focusedKey = owner.dataset.key; });
-      owner.addEventListener("blur", function () { focusedKey = ""; });
-      owner.addEventListener("input", function () {
-        task.owner = owner.value;
-        scheduleSave(task, { owner: owner.value });
-      });
-      card.appendChild(field("Ansvarig", owner));
+        var owner = document.createElement("input");
+        owner.value = task.owner || "";
+        owner.dataset.key = task.db_id + ":owner";
+        owner.disabled = readonly;
+        bindFieldGuard(owner);
+        owner.addEventListener("input", function () {
+          task.owner = owner.value;
+          scheduleSave(task, { owner: owner.value });
+        });
+        card.appendChild(field("Ansvarig", owner));
+      }
 
       var comment = document.createElement("textarea");
       comment.className = "fu-comment";
@@ -304,8 +465,7 @@
       comment.value = task.comment || "";
       comment.dataset.key = task.db_id + ":comment";
       comment.disabled = readonly;
-      comment.addEventListener("focus", function () { focusedKey = comment.dataset.key; });
-      comment.addEventListener("blur", function () { focusedKey = ""; });
+      bindFieldGuard(comment);
       comment.addEventListener("input", function () {
         task.comment = comment.value;
         growComment(comment);
@@ -377,11 +537,11 @@
       return;
     }
     wrap.hidden = false;
-    var tasks = tab.tasks || [];
-    var done = typeof tab.done === "number" ? tab.done : tasks.filter(function (task) {
+    var tasks = (tab.tasks || []).filter(function (task) { return !isInfo(task); });
+    var done = tasks.filter(function (task) {
       return task.status === "Klar";
     }).length;
-    var total = typeof tab.total === "number" ? tab.total : tasks.length;
+    var total = tasks.length;
     var lines = ['Här kommer status på "' + tab.title + '" (' + done + "/" + total + " klara):"];
     var groups = {};
     REPORT_STATUS_GROUPS.forEach(function (group) {
@@ -421,10 +581,9 @@
     renderReport();
   }
 
-  function mergeState(payload) {
-    var keepFocus = focusedKey;
-    var active = document.activeElement;
-    var activeKey = active && active.dataset ? active.dataset.key : "";
+  function mergeState(payload, opts) {
+    var poll = !!(opts && opts.poll);
+    var view = poll ? captureView() : null;
     state.loaded = true;
     state.tabs = payload.tabs || [];
     state.archivedTabs = payload.archived_tabs || [];
@@ -432,28 +591,25 @@
     if (!tabs.some(function (tab) { return tab.db_id === state.tabId; })) {
       state.tabId = tabs[0] ? tabs[0].db_id : null;
     }
-    if ((keepFocus || activeKey) && !viewingArchived()) {
+    if (poll) {
       renderTabs();
       renderTabActions();
       renderReport();
       var tab = currentTab();
-      if (!tab) return;
-      tab.tasks.forEach(function (task) {
-        ["orderNumber", "date", "category", "description", "owner", "comment"].forEach(function (name) {
-          var key = task.db_id + ":" + name;
-          if (key === keepFocus || key === activeKey) return;
-          var el = document.querySelector('[data-key="' + key + '"]');
-          if (el && el.value !== (task[name] || "")) el.value = task[name] || "";
-        });
-      });
+      if (tab && cardsMatch(tab)) {
+        patchCards(tab);
+      } else {
+        renderCards();
+      }
+      restoreView(view);
       return;
     }
     render();
   }
 
-  function loadState() {
+  function loadState(opts) {
     return api("/uppfoljning/api/state").then(function (data) {
-      mergeState(data);
+      mergeState(data, opts);
     }).catch(function (err) {
       state.loaded = true;
       $("fu-empty").hidden = false;
@@ -543,11 +699,23 @@
         cat.placeholder = "Kategori";
         cat.value = task.category || "";
         cat.addEventListener("input", function () { previewTasks[idx].category = cat.value; });
+        var typeSel = document.createElement("select");
+        [["task", "Uppgift"], ["info", "Information"]].forEach(function (pair) {
+          var opt = document.createElement("option");
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          if (itemType(task) === pair[0]) opt.selected = true;
+          typeSel.appendChild(opt);
+        });
+        typeSel.addEventListener("change", function () {
+          previewTasks[idx].type = typeSel.value === "info" ? "info" : "task";
+        });
         var desc = document.createElement("textarea");
         desc.rows = 4;
         desc.value = task.description || "";
         desc.addEventListener("input", function () { previewTasks[idx].description = desc.value; });
         box.appendChild(id);
+        box.appendChild(typeSel);
         box.appendChild(order);
         box.appendChild(date);
         box.appendChild(cat);
@@ -637,7 +805,7 @@
     if (!tab) return;
     deleteTabId = tab.db_id;
     $("fu-delete-text").textContent =
-      'Radera fliken "' + tab.title + '"? ' + pointLabel(tab.total) +
+      'Radera fliken "' + tab.title + '"? ' + pointLabel(tab.item_count || (tab.tasks && tab.tasks.length) || tab.total) +
       " försvinner. Det går inte att ångra.";
     $("fu-delete-dialog").showModal();
   });
@@ -667,5 +835,5 @@
 
   renderCards();
   loadState();
-  setInterval(loadState, 5000);
+  setInterval(function () { loadState({ poll: true }); }, 5000);
 })();

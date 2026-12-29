@@ -314,6 +314,8 @@ html {
 .fu-chip.is-on[data-status="Pågår"] { background: #d97706; color: #fff; border-color: #d97706; }
 .fu-chip.is-on[data-status="Väntar"] { background: #2563eb; color: #fff; border-color: #2563eb; }
 .fu-chip.is-on[data-status="Klar"] { background: #16a34a; color: #fff; border-color: #16a34a; }
+.fu-chip[data-status="Information"] { color: #6d28d9; border-color: #c4b5fd; }
+.fu-chip.is-on[data-status="Information"] { background: #6d28d9; color: #fff; border-color: #6d28d9; }
 
 .fu-search {
   position: relative;
@@ -421,6 +423,11 @@ html {
 .fu-card.is-doing { border-left-color: #f59e0b; }
 .fu-card.is-waiting { border-left-color: #3b82f6; }
 .fu-card.is-done { border-left-color: #22c55e; }
+.fu-card.is-info {
+  background: #f7f3ff;
+  border-color: #ddd6fe;
+  border-left-color: #7c3aed;
+}
 
 .fu-card select.is-todo { border-color: #9ca3af; color: #4b5563; background-color: #f9fafb; }
 .fu-card select.is-doing { border-color: #f59e0b; color: #b45309; background-color: #fffbeb; }
@@ -437,8 +444,29 @@ html {
 .fu-card__head {
   display: flex;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
+}
+
+.fu-info-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.fu-card select.fu-type {
+  width: auto;
+  min-width: 8.5rem;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.92rem;
 }
 
 .fu-code {
@@ -543,6 +571,16 @@ html {
   padding-top: 0.7rem;
   display: grid;
   gap: 0.45rem;
+}
+
+.fu-preview-item select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #c9d1db;
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+  background: #fff;
 }
 
 .sr-only {
