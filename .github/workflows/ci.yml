@@ -23,4 +23,6 @@ jobs:
       - name: Security audit (pip-audit)
         run: |
           pip install pip-audit
-          pip-audit -r requirements.txt
+          # Pillow 13.0.0 is flagged by CVE-2026-137940. The fix ships in 13.1.0
+          # on 2027-01-02 and is not on PyPI yet. The app does not use ImageMath.
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940

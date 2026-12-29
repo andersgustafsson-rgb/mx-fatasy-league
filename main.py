@@ -214,6 +214,7 @@ from services.schema_patches import (  # noqa: E402
     _ensure_app_runtime_flags_table,
     _ensure_competition_result_moto_columns,
     _ensure_email_opt_out_column,
+    _ensure_followup_task_columns,
     _ensure_league_membership_unique,
     _ensure_ops_tools_column,
     _ensure_race_recap_table,
@@ -18444,6 +18445,10 @@ def init_database():
                     _ensure_ops_tools_column()
                 except Exception as ops_col_err:
                     print(f"Warning: ops_tools migration skipped: {ops_col_err}")
+                try:
+                    _ensure_followup_task_columns()
+                except Exception as followup_col_err:
+                    print(f"Warning: followup task columns skipped: {followup_col_err}")
                 try:
                     _ensure_google_oauth_columns()
                 except Exception as g_col_err:

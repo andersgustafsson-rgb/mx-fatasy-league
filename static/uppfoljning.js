@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var state = { tabs: [], archivedTabs: [], tabId: null, view: "active", status: "", q: "" };
+  var state = { tabs: [], archivedTabs: [], tabId: null, view: "active", status: "", q: "", loaded: false };
   var deleteTabId = null;
   var saveTimers = {};
   var pendingPatch = {};
@@ -66,7 +66,15 @@
     if (state.status && task.status !== state.status) return false;
     var q = state.q.trim().toLowerCase();
     if (!q) return true;
-    return [task.id, task.owner, task.comment].join(" ").toLowerCase().indexOf(q) !== -1;
+    return [
+      task.id,
+      task.orderNumber,
+      task.date,
+      task.category,
+      task.description,
+      task.owner,
+      task.comment
+    ].join(" ").toLowerCase().indexOf(q) !== -1;
   }
 
   function statusClass(status) {
@@ -98,7 +106,7 @@
       var count = document.createElement("span");
       count.className = "fu-tab__count";
       if (tab.total > 0 && tab.done === tab.total) count.classList.add("is-complete");
-      count.textContent = tab.done + "/" + tab.total;
+      count.textContent = tab.done + "/" + tab.total + " klara";
       btn.appendChild(count);
       btn.addEventListener("click", function () {
         state.tabId = tab.db_id;
@@ -166,11 +174,24 @@
     renderReport();
   }
 
+  function growComment(el) {
+    el.style.height = "auto";
+    el.style.height = Math.max(el.scrollHeight, 54) + "px";
+  }
+
   function renderCards() {
     var tab = currentTab();
     var wrap = $("fu-cards");
     var empty = $("fu-empty");
     wrap.innerHTML = "";
+    if (!state.loaded) {
+      empty.hidden = false;
+      empty.classList.add("is-loading");
+      empty.textContent = "Laddar listor…";
+      $("fu-report-wrap").hidden = true;
+      return;
+    }
+    empty.classList.remove("is-loading");
     if (!tab) {
       empty.hidden = false;
       empty.textContent = viewingArchived()
@@ -193,6 +214,32 @@
       code.textContent = task.id;
       head.appendChild(code);
       card.appendChild(head);
+
+      var order = document.createElement("input");
+      order.className = "fu-order";
+      order.value = task.orderNumber || "";
+      order.dataset.key = task.db_id + ":orderNumber";
+      order.disabled = readonly;
+      order.addEventListener("focus", function () { focusedKey = order.dataset.key; });
+      order.addEventListener("blur", function () { focusedKey = ""; });
+      order.addEventListener("input", function () {
+        task.orderNumber = order.value;
+        scheduleSave(task, { orderNumber: order.value });
+      });
+      card.appendChild(field("Ordernummer", order));
+
+      var date = document.createElement("input");
+      date.value = task.date || "";
+      date.placeholder = "2026-02-15";
+      date.dataset.key = task.db_id + ":date";
+      date.disabled = readonly;
+      date.addEventListener("focus", function () { focusedKey = date.dataset.key; });
+      date.addEventListener("blur", function () { focusedKey = ""; });
+      date.addEventListener("input", function () {
+        task.date = date.value;
+        scheduleSave(task, { date: date.value });
+      });
+      card.appendChild(field("Datum", date));
 
       var cat = document.createElement("input");
       cat.value = task.category || "";
@@ -252,7 +299,8 @@
       card.appendChild(field("Ansvarig", owner));
 
       var comment = document.createElement("textarea");
-      comment.rows = 4;
+      comment.className = "fu-comment";
+      comment.rows = 2;
       comment.value = task.comment || "";
       comment.dataset.key = task.db_id + ":comment";
       comment.disabled = readonly;
@@ -260,8 +308,10 @@
       comment.addEventListener("blur", function () { focusedKey = ""; });
       comment.addEventListener("input", function () {
         task.comment = comment.value;
+        growComment(comment);
         scheduleSave(task, { comment: comment.value });
       });
+      requestAnimationFrame(function () { growComment(comment); });
       card.appendChild(field("Kommentar", comment));
       wrap.appendChild(card);
     });
@@ -277,7 +327,11 @@
     wrap.hidden = false;
     var lines = ['Här kommer status på "' + tab.title + '":'];
     tab.tasks.forEach(function (task) {
-      lines.push(task.id + ". " + task.status + " [" + (task.owner || "") + "] – " + String(task.comment || "").replace(/\s+/g, " ").trim());
+      var comment = String(task.comment || "").replace(/\s+/g, " ").trim();
+      var order = String(task.orderNumber || "").trim();
+      var detail = comment;
+      if (order) detail = comment ? ("order " + order + " – " + comment) : ("order " + order);
+      lines.push(task.id + ". " + task.status + " [" + (task.owner || "") + "] – " + detail);
     });
     $("fu-report").textContent = lines.join("\n");
   }
@@ -297,6 +351,7 @@
     var keepFocus = focusedKey;
     var active = document.activeElement;
     var activeKey = active && active.dataset ? active.dataset.key : "";
+    state.loaded = true;
     state.tabs = payload.tabs || [];
     state.archivedTabs = payload.archived_tabs || [];
     var tabs = visibleTabs();
@@ -310,7 +365,7 @@
       var tab = currentTab();
       if (!tab) return;
       tab.tasks.forEach(function (task) {
-        ["category", "description", "owner", "comment"].forEach(function (name) {
+        ["orderNumber", "date", "category", "description", "owner", "comment"].forEach(function (name) {
           var key = task.db_id + ":" + name;
           if (key === keepFocus || key === activeKey) return;
           var el = document.querySelector('[data-key="' + key + '"]');
@@ -326,7 +381,9 @@
     return api("/uppfoljning/api/state").then(function (data) {
       mergeState(data);
     }).catch(function (err) {
+      state.loaded = true;
       $("fu-empty").hidden = false;
+      $("fu-empty").classList.remove("is-loading");
       $("fu-empty").textContent = err.message;
     });
   }
@@ -399,6 +456,15 @@
         var id = document.createElement("input");
         id.value = task.id;
         id.addEventListener("input", function () { previewTasks[idx].id = id.value; });
+        var order = document.createElement("input");
+        order.className = "fu-order";
+        order.placeholder = "Ordernummer";
+        order.value = task.orderNumber || "";
+        order.addEventListener("input", function () { previewTasks[idx].orderNumber = order.value; });
+        var date = document.createElement("input");
+        date.placeholder = "Datum";
+        date.value = task.date || "";
+        date.addEventListener("input", function () { previewTasks[idx].date = date.value; });
         var cat = document.createElement("input");
         cat.placeholder = "Kategori";
         cat.value = task.category || "";
@@ -408,6 +474,8 @@
         desc.value = task.description || "";
         desc.addEventListener("input", function () { previewTasks[idx].description = desc.value; });
         box.appendChild(id);
+        box.appendChild(order);
+        box.appendChild(date);
         box.appendChild(cat);
         box.appendChild(desc);
         list.appendChild(box);
@@ -523,6 +591,7 @@
     }
   });
 
+  renderCards();
   loadState();
   setInterval(loadState, 5000);
 })();

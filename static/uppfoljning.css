@@ -368,9 +368,36 @@ html {
   background: #fbfcfd;
 }
 
+.fu-card textarea.fu-comment {
+  min-height: 3.4rem;
+  overflow: hidden;
+}
+
+.fu-card input.fu-order {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
 .fu-empty {
   color: var(--fu-muted);
   margin: 1rem auto;
+}
+
+.fu-empty.is-loading::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.45rem;
+  border: 2px solid #cbd5e1;
+  border-top-color: #2563eb;
+  border-radius: 999px;
+  vertical-align: -0.1rem;
+  animation: fu-spin 0.7s linear infinite;
+}
+
+@keyframes fu-spin {
+  to { transform: rotate(360deg); }
 }
 
 .fu-cards {

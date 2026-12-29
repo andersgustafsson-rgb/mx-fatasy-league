@@ -920,6 +920,8 @@ class FollowupTask(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     tab_id = db.Column(db.Integer, db.ForeignKey("followup_tabs.id"), nullable=False, index=True)
     code = db.Column(db.String(20), nullable=False)
+    order_number = db.Column(db.String(40), nullable=False, default="")
+    date = db.Column(db.String(32), nullable=False, default="")
     category = db.Column(db.String(120), nullable=False, default="")
     description = db.Column(db.Text, nullable=False, default="")
     status = db.Column(db.String(32), nullable=False, default="Ej påbörjad")

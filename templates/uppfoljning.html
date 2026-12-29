@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Uppföljning</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='uppfoljning.css') }}?v=6" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='uppfoljning.css') }}?v=7" />
 </head>
 <body class="fu-body">
   <header class="fu-top">
@@ -82,7 +82,7 @@
     </label>
   </div>
 
-  <p class="fu-empty" id="fu-empty">Inga flikar ännu. Klistra in en lista eller skapa en flik.</p>
+  <p class="fu-empty" id="fu-empty" hidden>Laddar listor…</p>
   <div class="fu-cards" id="fu-cards"></div>
 
   <section class="fu-report" id="fu-report-wrap" hidden>
@@ -126,6 +126,6 @@
     </form>
   </dialog>
 
-  <script src="{{ url_for('static', filename='uppfoljning.js') }}?v=6" defer></script>
+  <script src="{{ url_for('static', filename='uppfoljning.js') }}?v=7" defer></script>
 </body>
 </html>

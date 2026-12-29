@@ -299,6 +299,58 @@ def _ensure_season_team_archives_table() -> None:
     except Exception as e:
         print(f"season_team_archives ensure: {e}")
 
+def _ensure_followup_task_columns() -> None:
+    """Add empty order_number/date on existing follow-up tasks. Never overwrite values."""
+    try:
+        from sqlalchemy import inspect
+
+        if not inspect(db.engine).has_table("followup_tasks"):
+            return
+        url = str(db.engine.url)
+        if "sqlite" in url:
+            _sqlite_add_column_if_missing(
+                "followup_tasks",
+                "order_number",
+                "order_number VARCHAR(40) NOT NULL DEFAULT ''",
+            )
+            _sqlite_add_column_if_missing(
+                "followup_tasks",
+                "date",
+                '"date" VARCHAR(32) NOT NULL DEFAULT \'\'',
+            )
+            return
+        if "postgresql" in url:
+            existing = {
+                row[0]
+                for row in db.session.execute(
+                    db.text(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_name = 'followup_tasks'"
+                    )
+                )
+            }
+            if "order_number" not in existing:
+                db.session.execute(
+                    db.text(
+                        "ALTER TABLE followup_tasks ADD COLUMN IF NOT EXISTS "
+                        "order_number VARCHAR(40) NOT NULL DEFAULT ''"
+                    )
+                )
+                print("Added missing column followup_tasks.order_number")
+            if "date" not in existing:
+                db.session.execute(
+                    db.text(
+                        'ALTER TABLE followup_tasks ADD COLUMN IF NOT EXISTS '
+                        '"date" VARCHAR(32) NOT NULL DEFAULT \'\''
+                    )
+                )
+                print("Added missing column followup_tasks.date")
+            db.session.commit()
+    except Exception as col_err:
+        print(f"Warning: followup task columns skipped: {col_err}")
+        db.session.rollback()
+
+
 def _ensure_league_membership_unique() -> None:
     """Dedupe league_memberships and enforce (league_id, user_id) unique (prod was missing it)."""
     from sqlalchemy import inspect, text

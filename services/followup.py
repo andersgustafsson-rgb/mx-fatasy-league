@@ -26,6 +26,11 @@ _CODE_RE = re.compile(
     re.IGNORECASE,
 )
 _CATEGORY_RE = re.compile(r"^\s*(?:kategori|category)\s*[:\-]\s*(.+)$", re.IGNORECASE)
+_ORDER_RE = re.compile(
+    r"\b(?:order(?:nummer|nr)?|ordernr)\s*[:.#]?\s*([A-Za-z0-9][A-Za-z0-9\-]{2,})",
+    re.IGNORECASE,
+)
+_DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
 
 def today_tab_title(today: date | None = None) -> str:
@@ -90,12 +95,14 @@ def parse_pasted_list(raw: str) -> list[dict[str, str]]:
             code = f"{base}-{n}"
             n += 1
         used.add(code)
-        category, description = _split_category(block.get("lines") or [])
-        if not description and not category:
+        category, description, order_number, task_date = _split_fields(block.get("lines") or [])
+        if not description and not category and not order_number and not task_date:
             continue
         tasks.append(
             {
                 "id": code,
+                "orderNumber": order_number,
+                "date": task_date,
                 "category": category,
                 "description": description,
                 "status": "Ej påbörjad",
@@ -107,6 +114,11 @@ def parse_pasted_list(raw: str) -> list[dict[str, str]]:
 
 
 def _split_category(lines: list[str]) -> tuple[str, str]:
+    category, description, _order, _date = _split_fields(lines)
+    return category, description
+
+
+def _split_fields(lines: list[str]) -> tuple[str, str, str, str]:
     cleaned = [ln.rstrip() for ln in lines]
     while cleaned and not cleaned[0].strip():
         cleaned.pop(0)
@@ -118,14 +130,50 @@ def _split_category(lines: list[str]) -> tuple[str, str]:
         if match:
             category = match.group(1).strip()[:120]
             cleaned = cleaned[1:]
-    description = "\n".join(cleaned).strip()
-    return category, description
+    order_number = ""
+    task_date = ""
+    kept: list[str] = []
+    for line in cleaned:
+        text = line
+        if not order_number:
+            match = _ORDER_RE.search(text)
+            if match:
+                order_number = match.group(1).strip()[:40]
+                text = (text[: match.start()] + text[match.end() :]).strip(" \t-–:.")
+        if not task_date:
+            match = _DATE_RE.search(text)
+            if match:
+                task_date = match.group(1)
+                text = (text[: match.start()] + text[match.end() :]).strip(" \t-–:.")
+        if text.strip():
+            kept.append(text)
+    if not category:
+        for idx, line in enumerate(kept):
+            match = _CATEGORY_RE.match(line)
+            if match:
+                category = match.group(1).strip()[:120]
+                kept.pop(idx)
+                break
+    description = "\n".join(kept).strip()
+    return category, description, order_number, task_date
+
+
+def order_number_of(raw: dict[str, Any] | None) -> str:
+    data = raw or {}
+    return str(data.get("orderNumber") or data.get("order_number") or "").strip()[:40]
+
+
+def date_of(raw: dict[str, Any] | None) -> str:
+    data = raw or {}
+    return str(data.get("date") or "").strip()[:32]
 
 
 def task_to_dict(task) -> dict[str, Any]:
     return {
         "db_id": task.id,
         "id": task.code,
+        "orderNumber": getattr(task, "order_number", None) or "",
+        "date": getattr(task, "date", None) or "",
         "category": task.category or "",
         "description": task.description or "",
         "status": task.status or "Ej påbörjad",
@@ -163,6 +211,8 @@ def export_backup(tabs) -> dict[str, Any]:
                 "tasks": [
                     {
                         "id": task.code,
+                        "orderNumber": getattr(task, "order_number", None) or "",
+                        "date": getattr(task, "date", None) or "",
                         "category": task.category or "",
                         "description": task.description or "",
                         "status": task.status or "Ej påbörjad",
@@ -182,7 +232,14 @@ def report_text(tab) -> str:
     for task in tab.tasks or []:
         owner = task.owner or ""
         comment = (task.comment or "").replace("\n", " ").strip()
-        lines.append(f"{task.code}. {task.status} [{owner}] – {comment}")
+        order = (getattr(task, "order_number", None) or "").strip()
+        if order:
+            detail = f"order {order}"
+            if comment:
+                detail = f"{detail} – {comment}"
+            lines.append(f"{task.code}. {task.status} [{owner}] – {detail}")
+        else:
+            lines.append(f"{task.code}. {task.status} [{owner}] – {comment}")
     return "\n".join(lines)
 
 

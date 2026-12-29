@@ -11,7 +11,9 @@ from services.followup import (
     STATUSES,
     export_backup,
     next_code,
+    date_of,
     normalize_status,
+    order_number_of,
     parse_pasted_list,
     report_text,
     tab_to_dict,
@@ -160,6 +162,8 @@ def followup_create_task(tab_id: int):
     task = FollowupTask(
         tab_id=tab.id,
         code=code[:20],
+        order_number=order_number_of(data),
+        date=date_of(data),
         category=str(data.get("category") or "")[:120],
         description=str(data.get("description") or ""),
         status=normalize_status(data.get("status")),
@@ -191,6 +195,10 @@ def followup_update_task(task_id: int):
         if clash and clash.id != task.id:
             return jsonify({"error": f"Punkten {code} finns redan"}), 400
         task.code = code[:20]
+    if "orderNumber" in data or "order_number" in data:
+        task.order_number = order_number_of(data)
+    if "date" in data:
+        task.date = date_of(data)
     if "category" in data:
         task.category = str(data.get("category") or "")[:120]
     if "description" in data:
@@ -246,6 +254,8 @@ def followup_import_list():
             FollowupTask(
                 tab_id=tab.id,
                 code=code,
+                order_number=order_number_of(raw),
+                date=date_of(raw),
                 category=str(raw.get("category") or "")[:120],
                 description=str(raw.get("description") or ""),
                 status=normalize_status(raw.get("status")),
@@ -300,6 +310,8 @@ def followup_import_json():
                 FollowupTask(
                     tab_id=tab.id,
                     code=code,
+                    order_number=order_number_of(raw),
+                    date=date_of(raw),
                     category=str(raw.get("category") or "")[:120],
                     description=str(raw.get("description") or ""),
                     status=normalize_status(raw.get("status")),
