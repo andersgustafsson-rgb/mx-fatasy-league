@@ -150,6 +150,7 @@ Use the **“I want to change X → open Y”** table there before grepping the 
 | Paris | `paris_fantasy.py`, `app/routes/paris_*.py`, SEO `/tippa-paris` |
 | WSX / MXGP / MXSM / MXoN | `*_fantasy.py` + matching routes |
 | SEO / sitemap / guides | `app/routes/public.py`, `services/seo_tippa.py` |
+| Public fantasy results per race | `services/fantasy_results_public.py`, `GET /public/fantasy-results.json` |
 | Admin results / imports | `app/routes/results_admin.py`, `services/results_import.py` |
 | Leagues | `app/routes/leagues.py`, digests `services/leagues.py`, `services/official_leagues.py` |
 | Product backlog | `IDEAS.md` |

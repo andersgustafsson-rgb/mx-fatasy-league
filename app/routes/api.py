@@ -1028,6 +1028,19 @@ def podcast_latest():
 		return _podcast_cors(jsonify({"ok": False, "episodeId": None}))
 
 
+@bp.get("/public/fantasy-results")
+@bp.get("/public/fantasy-results.json")
+def fantasy_results_api():
+	"""Alias of the public fantasy-results JSON, same payload as /public/fantasy-results.json."""
+	from app.routes.public import _fantasy_results_response
+
+	try:
+		return _fantasy_results_response()
+	except Exception as e:
+		print(f"fantasy_results_api: {e}")
+		return _podcast_cors(jsonify({"error": "failed_to_build"})), 500
+
+
 @bp.get("/public/podcast-data")
 def podcast_data():
 	"""Public read-only briefing for podcast assistants (no auth, no PII).

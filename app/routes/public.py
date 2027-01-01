@@ -756,12 +756,107 @@ def robots_txt():
 		"Allow: /\n"
 		"Disallow: /admin\n"
 		"Disallow: /uppfoljning\n"
+		"Allow: /public/\n"
+		"Allow: /api/public/\n"
 		"Disallow: /api/\n"
 		f"Sitemap: {base}/sitemap.xml\n"
 		f"# AI agents: {base}/llms.txt\n"
 	)
 	resp = make_response(body)
 	resp.headers["Content-Type"] = "text/plain; charset=utf-8"
+	return resp
+
+
+def _fantasy_results_response():
+	"""Shared JSON response for the public fantasy-results endpoint."""
+	import json
+
+	from services.fantasy_results_public import fantasy_results_payload
+
+	payload, status = fantasy_results_payload(
+		request.args.get("series"),
+		request.args.get("year"),
+		request.args.get("race"),
+	)
+	resp = make_response(
+		json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+		status,
+	)
+	resp.headers["Content-Type"] = "application/json; charset=utf-8"
+	resp.headers["Access-Control-Allow-Origin"] = "*"
+	resp.headers["Cache-Control"] = "public, max-age=300"
+	return resp
+
+
+@bp.get("/public/fantasy-results.json")
+@bp.get("/public/fantasy-results")
+def fantasy_results_json():
+	"""Public read-only fantasy points per race for podcast agents."""
+	try:
+		return _fantasy_results_response()
+	except Exception as e:
+		try:
+			from models import db
+
+			db.session.rollback()
+		except Exception:
+			pass
+		print(f"fantasy_results_json: {e}")
+		resp = make_response('{"error":"failed_to_build"}', 500)
+		resp.headers["Content-Type"] = "application/json; charset=utf-8"
+		return resp
+
+
+@bp.get("/public/tavlingar")
+def public_tavlingar():
+	"""Season race list for agents. Defaults to AMA and the newest year with races."""
+	from services.fantasy_results_public import default_year, fantasy_results_payload
+
+	series = (request.args.get("series") or "AMA").strip()
+	year = (request.args.get("year") or "").strip()
+	if not year:
+		resolved = default_year(series)
+		if resolved is None:
+			resp = make_response('{"error":"Okänd serie"}', 400)
+			resp.headers["Content-Type"] = "application/json; charset=utf-8"
+			return resp
+		year = str(resolved)
+	payload, status = fantasy_results_payload(series, year, None)
+	import json as _json
+
+	resp = make_response(_json.dumps(payload, ensure_ascii=False, separators=(",", ":")), status)
+	resp.headers["Content-Type"] = "application/json; charset=utf-8"
+	resp.headers["Access-Control-Allow-Origin"] = "*"
+	resp.headers["Cache-Control"] = "public, max-age=300"
+	return resp
+
+
+@bp.get("/public/<race_slug>")
+def public_race_slug(race_slug: str):
+	"""Race slug alias, e.g. /public/anaheim-1, using the newest matching year."""
+	from services.fantasy_results_public import fantasy_results_payload, latest_year_for_race
+
+	slug = (race_slug or "").strip()
+	if not slug or slug in {"fantasy-results", "fantasy-results.json", "tavlingar"}:
+		resp = make_response('{"error":"Racet finns inte"}', 404)
+		resp.headers["Content-Type"] = "application/json; charset=utf-8"
+		return resp
+	series = (request.args.get("series") or "AMA").strip()
+	year = (request.args.get("year") or "").strip()
+	if not year:
+		resolved = latest_year_for_race(series, slug)
+		if resolved is None:
+			resp = make_response('{"error":"Racet finns inte"}', 404)
+			resp.headers["Content-Type"] = "application/json; charset=utf-8"
+			return resp
+		year = str(resolved)
+	payload, status = fantasy_results_payload(series, year, slug)
+	import json as _json
+
+	resp = make_response(_json.dumps(payload, ensure_ascii=False, separators=(",", ":")), status)
+	resp.headers["Content-Type"] = "application/json; charset=utf-8"
+	resp.headers["Access-Control-Allow-Origin"] = "*"
+	resp.headers["Cache-Control"] = "public, max-age=300"
 	return resp
 
 

@@ -50,6 +50,7 @@ Refactor progress / next slice: `docs/REFACTOR.md`.
 | **Leagues CRUD / browse** | `app/routes/leagues.py`; digests → `services/leagues.py` |
 | **1v1 league challenges** | `services/league_challenges.py`, `app/routes/league_challenges.py` |
 | **SEO landings / sitemap / robots / guides** | `app/routes/public.py`, `services/seo_tippa.py`, templates `tippa_serie.html`, `om_spelet.html` |
+| **Public fantasy results per race** | `services/fantasy_results_public.py`, `GET /public/fantasy-results.json` |
 | **Finished series / fantasy archive** | `main.py` routes `finished_series*`; template `finished_series*.html` |
 | **Auth / login / Google** | `app/routes/auth.py`, `auth_helpers.py` |
 | **Invite / Pit Pass / share card** | `app/routes/invite.py`, `services/invite_share.py` |
@@ -65,8 +66,8 @@ Refactor progress / next slice: `docs/REFACTOR.md`.
 
 | Module | Notes |
 |--------|--------|
-| `public.py` | SEO pages, robots, sitemap, llms.txt, tippa-*, guide/*, health |
-| `api.py` | General JSON `/api` (incl. public `GET /api/public/podcast-data`) |
+| `public.py` | SEO pages, robots, sitemap, llms.txt, tippa-*, guide/*, health, public `GET /public/fantasy-results.json` |
+| `api.py` | General JSON `/api` (incl. public `GET /api/public/podcast-data` and fantasy-results alias) |
 | `admin.py` | Admin UI helpers |
 | `auth.py` | Login, register, OAuth |
 | `race_picks.py` | Tippa HTML page + JSON API |
